@@ -709,8 +709,7 @@ img + button:active,
 /* portrait */
 
 #portrait,
-#portrait-berov,
-#portrait-michael {
+#portrait-berov {
   background-color: #ffffff;
   display: flex;
   justify-content: center;
@@ -836,8 +835,7 @@ img + button:active,
 
 @media (max-width: 900px){
   #portrait,
-  #portrait-berov,
-  #portrait-michael{
+  #portrait-berov{
     flex-direction: column;
     align-items: flex-start;
     padding: 1.35rem 1.2rem;
