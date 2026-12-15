@@ -55,57 +55,127 @@
     if (burger && burger.getAttribute("aria-expanded") === "true") { setMenu(false); burger.focus(); }
   });
 
-  /* ---------- Rails: dots follow the sideways swipe ---------- */
+  /* ---------- Rails: one item per screen on phones; dots and arrows ---------- */
   $$("[data-rail]").forEach(function (rail) {
     var items = Array.prototype.slice.call(rail.children).filter(function (el) { return el.nodeType === 1; });
-    var dotsHost = rail.parentNode.querySelector("[data-rail-dots]");
-    if (!dotsHost || items.length < 2) return;
-    var dots = items.map(function () { var s = document.createElement("span"); dotsHost.appendChild(s); return s; });
-    var current = -1;
+    var nav = rail.parentNode.querySelector("[data-rail-nav]");
+    if (!nav) return;
+    if (items.length < 2) { nav.hidden = true; return; }
+    var dotsHost = $("[data-rail-dots]", nav), prev = $("[data-rail-prev]", nav), next = $("[data-rail-next]", nav);
+    var dots = items.map(function () { var s = document.createElement("span"); if (dotsHost) dotsHost.appendChild(s); return s; });
+    var current = 0;
+    function atStart() { return rail.scrollLeft <= 4; }
+    function atEnd() { return rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4; }
     function update() {
-      var left = rail.getBoundingClientRect().left;
+      var left = rail.getBoundingClientRect().left + parseFloat(getComputedStyle(rail).paddingLeft || 0);
       var best = 0, bestDist = Infinity;
       items.forEach(function (it, i) {
-        var d = Math.abs(it.getBoundingClientRect().left - left - parseFloat(getComputedStyle(rail).paddingLeft || 0));
+        var d = Math.abs(it.getBoundingClientRect().left - left);
         if (d < bestDist) { bestDist = d; best = i; }
       });
-      // At the very end of the rail the last item may not reach the start edge.
-      if (rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4) best = items.length - 1;
-      if (best === current) return;
       current = best;
-      dots.forEach(function (d, i) { d.classList.toggle("on", i === best); });
+      // Mark every item that is fully on screen (one on phones, two on tablets).
+      var box = rail.getBoundingClientRect();
+      var shown = items.map(function (it) { var r = it.getBoundingClientRect(); return r.left >= box.left - 2 && r.right <= box.right + 2; });
+      if (shown.indexOf(true) < 0) shown = items.map(function (it, i) { return i === best; });
+      dots.forEach(function (d, i) { d.classList.toggle("on", shown[i]); });
+      if (prev) prev.disabled = atStart();
+      if (next) next.disabled = atEnd();
     }
+    function go(step) {
+      var target = items[Math.max(0, Math.min(items.length - 1, current + step))];
+      rail.scrollTo({ left: target.offsetLeft - items[0].offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    if (prev) prev.addEventListener("click", function () { go(-1); });
+    if (next) next.addEventListener("click", function () { go(1); });
     var raf = 0;
     rail.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; update(); }); }, { passive: true });
     window.addEventListener("resize", update);
     update();
   });
 
-  /* ---------- Service texts: shortened on phones, opened in place ---------- */
+  /* ---------- Phones: one section per screen ---------- */
+  // Upright phones and tablets show one section per screen (see the CSS).
+  // fitSections() gives each section the largest type that still fits one
+  // screen, between the bounds below; then the service texts are cut to the
+  // lines that fit, and "Mehr erfahren" opens the rest in place.
+  var snapMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
+  // [smallest, largest]; a third value "whole" means: grow beyond 1 only
+  // while every service text still shows in full.
+  var FIT = { kanzlei: [0.82, 1.22], rechtsgebiete: [0.86, 1.16, "whole"], anwaelte: [0.86, 1], bewertungen: [0.82, 1.2], aktuelles: [0.8, 1.2] };
+  var probe = null;
+  function screenHeight() {
+    if (!probe) {
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+      document.body.appendChild(probe);
+    }
+    return probe.offsetHeight;
+  }
+  function fitSections() {
+    var on = doc.classList.contains("snap-page") && snapMQ && snapMQ.matches, h = on ? screenHeight() : 0;
+    Object.keys(FIT).forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (!sec) return;
+      sec.style.removeProperty("--fit");
+      if (!on || $(".is-open", sec)) return;
+      var lo = FIT[id][0], hi = FIT[id][1], whole = FIT[id][2] === "whole";
+      if (whole) areas.forEach(function (a) { var p = $("p", a); if (p) p.style.removeProperty("-webkit-line-clamp"); });
+      function fits(f) {
+        sec.style.setProperty("--fit", f.toFixed(3));
+        if (sec.offsetHeight > h + 1) return false;
+        return !whole || f <= 1 || !$$(".area p", sec).some(function (p) { return p.scrollHeight > p.clientHeight + 2; });
+      }
+      if (fits(hi) || !fits(lo)) return;
+      for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      fits(lo);
+    });
+  }
   var areas = $$(".area");
-  function markClamped() {
+  function clampAreas() {
+    var framed = snapMQ && snapMQ.matches;
     areas.forEach(function (a) {
       var p = $("p", a);
       if (!p || a.classList.contains("is-open")) return;
-      a.classList.toggle("is-clamped", p.scrollHeight > p.clientHeight + 2);
+      p.style.removeProperty("-webkit-line-clamp");
+      a.classList.remove("is-clamped");
+      if (p.scrollHeight <= p.clientHeight + 2) return;
+      a.classList.add("is-clamped");
+      if (framed) {
+        var lh = parseFloat(window.getComputedStyle(p).lineHeight) || 26;
+        p.style.setProperty("-webkit-line-clamp", String(Math.max(4, Math.floor((p.clientHeight + 2) / lh))));
+      }
     });
   }
+  function layout() { fitSections(); clampAreas(); }
   areas.forEach(function (a) {
     var btn = $(".area-more", a), p = $("p", a);
     if (!btn || !p) return;
     btn.addEventListener("click", function () {
       a.classList.add("is-open");
+      p.style.removeProperty("-webkit-line-clamp");
+      if (a.parentNode) a.parentNode.classList.add("has-open");
       btn.setAttribute("aria-expanded", "true");
       p.setAttribute("tabindex", "-1");
       try { p.focus({ preventScroll: true }); } catch (e) { p.focus(); }
     });
   });
-  if (areas.length) {
-    var clampTimer = 0;
-    window.addEventListener("resize", function () { clearTimeout(clampTimer); clampTimer = setTimeout(markClamped, 150); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(markClamped);
-    markClamped();
-  }
+  // Only a change of width or of the small viewport height re-runs the
+  // layout; the browser bars appearing and hiding while scrolling do not.
+  var lastW = window.innerWidth, lastH = 0, layoutTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(layoutTimer);
+    layoutTimer = setTimeout(function () {
+      var w = window.innerWidth, h = probe ? probe.offsetHeight : 0;
+      if (w === lastW && h === lastH) return;
+      lastW = w; lastH = h;
+      layout();
+    }, 150);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  layout();
+  lastH = probe ? probe.offsetHeight : 0;
 
   /* ---------- Profile sheets (native <dialog>) ---------- */
   var lastOpener = null;
@@ -164,7 +234,9 @@
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
+    // On the one-screen sections of phones, links sit at the bottom edge,
+    // so there the whole screen counts.
+    }, { rootMargin: doc.classList.contains("snap-page") && snapMQ && snapMQ.matches ? "0px" : "0px 0px -8% 0px", threshold: 0.12 });
     rv.forEach(function (el) { io.observe(el); });
   }
 
@@ -182,37 +254,6 @@
     }, { rootMargin: "-45% 0px -50% 0px" });
     Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
   }
-
-  /* ---------- anwalt.de: official widget, loaded only near the section ---------- */
-  $$("[data-anwalt-widget]").forEach(function (host) {
-    var src = host.getAttribute("data-anwalt-widget");
-    if (!src) return;
-    function load() {
-      if (host.getAttribute("data-loaded")) return;
-      host.setAttribute("data-loaded", "1");
-      var s = document.createElement("script");
-      s.src = src; s.async = true;
-      document.body.appendChild(s);
-      // Copy the average and count the widget prints into the summary line.
-      var tries = 0;
-      var timer = setInterval(function () {
-        tries++;
-        var m = (host.textContent || "").replace(/\s+/g, " ").match(/(\d[.,]\d{1,2})\s*(?:\/\s*5|von 5)?[^\d]{0,40}?(\d+)\s*Bewertung/i);
-        if (m) {
-          var pf = host.closest(".platform");
-          var score = pf && $("[data-score]", pf), count = pf && $("[data-count]", pf);
-          if (score) score.textContent = m[1].replace(".", ",");
-          if (count) count.textContent = count.getAttribute("data-count").replace("{n}", m[2]);
-          if (pf) pf.classList.add("has-score");
-          clearInterval(timer);
-        } else if (tries > 40) { clearInterval(timer); }
-      }, 250);
-    }
-    if ("IntersectionObserver" in window) {
-      var wio = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { load(); wio.disconnect(); } }, { rootMargin: "400px 0px" });
-      wio.observe(host);
-    } else { load(); }
-  });
 
   /* ---------- Aktuelles listing: category filter ---------- */
   var filters = $(".filters");

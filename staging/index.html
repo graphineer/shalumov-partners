@@ -31,7 +31,7 @@
     <link rel="manifest" href="/staging/site.webmanifest?v=3" />
     <link rel="preload" href="/staging/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/staging/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/staging/css/styles.css?v=4" />
+    <link rel="stylesheet" href="/staging/css/styles.css?v=6" />
     <script>document.documentElement.classList.add("js");</script>
 
     <script type="application/ld+json">
@@ -180,7 +180,11 @@
               <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Mehr erfahren</span></button>
             </article>
           </div>
-          <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
+          <div class="rail-nav" data-rail-nav>
+            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
+            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Zurück" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Weiter" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
       </section>
 
@@ -216,7 +220,11 @@
               <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Mehr erfahren</span></button>
             </article>
           </div>
-          <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
+          <div class="rail-nav" data-rail-nav>
+            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
+            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Zurück" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Weiter" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
         </div>
 
         <dialog class="sheet" id="bio-shalumov" aria-labelledby="bio-shalumov-t">
@@ -285,16 +293,25 @@
 
       <!-- 5 — Bewertungen: Google left, anwalt.de right, same structure for both.
            Rendered at build time from content/reviews.json (see README). -->
-      <section class="sec snap" id="bewertungen">
+      <section class="sec snap dark" id="bewertungen">
         <div class="wrap">
           <h2 class="label rv" data-i18n="reviews.eyebrow">Bewertungen</h2>
-          <div class="rail rail-reviews rv" data-rail tabindex="0" aria-label="Bewertungen" data-i18n-attr="aria-label:reviews.eyebrow">
+          <div class="rv">
+          <!-- REVIEWS_SUM:START --><div class="rv-summary"><div class="rv-platform"><p class="pf-name">Google</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 von 5 Sternen">★★★★★</span></p><p class="pf-count">12 Bewertungen</p></div></div><!-- REVIEWS_SUM:END -->
+          <div class="rail rail-reviews" data-rail tabindex="0" aria-label="Bewertungen" data-i18n-attr="aria-label:reviews.eyebrow">
             <!-- REVIEWS:START -->
-            <div class="platform has-score" data-platform="google"><div class="pf-head"><p class="pf-name">Google</p><p class="pf-score" data-score>5,0</p><span class="stars" role="img" aria-label="5 von 5 Sternen">★★★★★</span><span class="pf-count" data-count="{n} Bewertungen">12 Bewertungen</span></div><blockquote class="quote" lang="de"><p>Sehr gute und extrem schnelle Bearbeitung. Herr Shalumov hat mir eine präzise und wirklich hilfreiche schriftliche Stellungnahme erstellt. Die gesamte Abwicklung war unkompliziert und sehr kundenorientiert. Klare Weiterempfehlung!</p><footer>— Tobias Weber</footer></blockquote><blockquote class="quote" lang="de"><p>Ich habe mich bei Rechtsanwalt Shalumov hervorragend beraten und vertreten gefühlt. Er war kompetent, freundlich, immer schnell erreichbar und hat meinen Fall mit großem Engagement bearbeitet. Am Ende kam ein besseres Ergebnis raus, als ich gehofft hatte. Absolut empfehlenswert!</p><footer>— Luca Schumann</footer></blockquote><blockquote class="quote" lang="de"><p>Herr Shalumov hat mich in meinem Anliegen hervorragend beraten und sich mit großem Engagement für meinen Fall eingesetzt. Ich bin sehr dankbar, mich an ihn gewandt zu haben, und kann ihn uneingeschränkt weiterempfehlen.</p><footer>— Maximilian Vogel</footer></blockquote><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&amp;query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" target="_blank" rel="noopener noreferrer nofollow">Profil öffnen ↗</a></div>
-            <div class="platform pf-pending" data-platform="anwalt"><div class="pf-head"><p class="pf-name">anwalt.de</p><p class="pf-score" data-score></p><span class="stars" role="img" aria-label="5 von 5 Sternen">★★★★★</span><span class="pf-count" data-count="{n} Bewertungen"></span></div><div class="anwalt-widget" data-anwalt-widget="https://widget.anwalt.de/gesamtbewertung-ihrer-kanzlei/11/id/240548/maxItems/3/baseColor/972e49/headerColor/ffffff/width/600/rounded/0/linksNewWindow/1/disableBorder/1/get.js?uid=ea3ccdd05f12&amp;v=2"><div data-anw-widget="11ea3ccdd05f12"></div></div><a class="text-link" href="https://www.anwalt.de/shalumov--partner/bewertungen" target="_blank" rel="noopener noreferrer nofollow">Profil öffnen ↗</a></div>
+            <blockquote class="quote" lang="de"><p>Sehr gute und extrem schnelle Bearbeitung. Herr Shalumov hat mir eine präzise und wirklich hilfreiche schriftliche Stellungnahme erstellt. Die gesamte Abwicklung war unkompliziert und sehr kundenorientiert. Klare Weiterempfehlung!</p><footer><span class="quote-author">Tobias Weber</span><span class="quote-src">Google</span></footer></blockquote>
+            <blockquote class="quote" lang="de"><p>Ich habe mich bei Rechtsanwalt Shalumov hervorragend beraten und vertreten gefühlt. Er war kompetent, freundlich, immer schnell erreichbar und hat meinen Fall mit großem Engagement bearbeitet. Am Ende kam ein besseres Ergebnis raus, als ich gehofft hatte. Absolut empfehlenswert!</p><footer><span class="quote-author">Luca Schumann</span><span class="quote-src">Google</span></footer></blockquote>
+            <blockquote class="quote" lang="de"><p>Herr Shalumov hat mich in meinem Anliegen hervorragend beraten und sich mit großem Engagement für meinen Fall eingesetzt. Ich bin sehr dankbar, mich an ihn gewandt zu haben, und kann ihn uneingeschränkt weiterempfehlen.</p><footer><span class="quote-author">Maximilian Vogel</span><span class="quote-src">Google</span></footer></blockquote>
             <!-- REVIEWS:END -->
           </div>
-          <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
+          <div class="rail-nav" data-rail-nav>
+            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
+            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Zurück" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Weiter" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </div>
+          <!-- REVIEWS_LINKS:START --><p class="rv-links"><span>Alle Bewertungen</span><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&amp;query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" target="_blank" rel="noopener noreferrer nofollow">Google ↗</a><a class="text-link" href="https://www.anwalt.de/shalumov--partner/bewertungen" target="_blank" rel="noopener noreferrer nofollow">anwalt.de ↗</a></p><!-- REVIEWS_LINKS:END -->
+          </div>
         </div>
       </section>
 
@@ -304,9 +321,9 @@
           <h2 class="label rv" data-i18n="news.eyebrow">Aktuelles</h2>
           <ol class="news-list rv">
             <!-- NEWS:START -->
-            <li class="news-item"><a href="/staging/aktuelles/kanzlei-online/"><span class="news-meta">20. Juni 2026 · Kanzlei<span class="tag">Platzhalter</span></span><span class="news-title">Shalumov &amp; Partner — neue Kanzleipräsenz online</span><span class="news-arrow" aria-hidden="true"></span></a></li>
-            <li class="news-item"><a href="/staging/aktuelles/selbstanzeige-steuerhinterziehung/"><span class="news-meta">5. Juni 2026 · Strafrecht<span class="tag">Platzhalter</span></span><span class="news-title">Selbstanzeige bei Steuerhinterziehung: Chancen und Fallstricke</span><span class="news-arrow" aria-hidden="true"></span></a></li>
-            <li class="news-item"><a href="/staging/aktuelles/hausdurchsuchung-rechte/"><span class="news-meta">12. Mai 2026 · Strafrecht<span class="tag">Platzhalter</span></span><span class="news-title">Hausdurchsuchung: Ihre wichtigsten Rechte</span><span class="news-arrow" aria-hidden="true"></span></a></li>
+            <li class="news-item news-lead"><a href="/staging/aktuelles/strafbarkeitsrisiken-insolvenz/"><span class="news-meta">10. Juli 2025 · Wirtschaftsrecht</span><span class="news-title">Strafbarkeitsrisiken im Insolvenzfall</span><span class="news-excerpt">Die Insolvenz ist ein sensibles Thema, das Geschäftsführer einer juristischen Person bzw. Kapitalgesellschaft (insbesondere UG, GmbH, GmbH &amp; Co. KG, AG etc.) nicht auf die leichte Schulter nehmen sollten. Wer zu spät oder gar nicht reagiert, riskiert nicht nur das wirtschaftliche Aus, sondern auch die persönliche Haftung sowie strafrechtliche Konsequenzen.</span><span class="news-arrow" aria-hidden="true"></span></a></li>
+            <li class="news-item"><a href="/staging/aktuelles/vorladung-polizei-staatsanwaltschaft/"><span class="news-meta">24. Juni 2025 · Strafrecht</span><span class="news-title">Vorladung von der Polizei oder der Staatsanwaltschaft erhalten - was tun?</span><span class="news-arrow" aria-hidden="true"></span></a></li>
+            <li class="news-item"><a href="/staging/aktuelles/transaktionen-russland-deutschland/"><span class="news-meta">9. April 2025 · Wirtschaftsrecht</span><span class="news-title">Compliance und aktuelle Rechtslage: Transaktionen von Russland nach Deutschland</span><span class="news-arrow" aria-hidden="true"></span></a></li>
             <!-- NEWS:END -->
           </ol>
           <a class="text-link rv" href="/staging/aktuelles/" data-i18n="news.seeAll">Alle Beiträge ansehen</a>
@@ -391,7 +408,7 @@
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/staging/js/main.js?v=4" defer></script>
+    <script src="/staging/js/main.js?v=6" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>
