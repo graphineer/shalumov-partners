@@ -1,0 +1,440 @@
+/* =========================================================================
+   Shalumov & Partner — site behaviour (no dependencies).
+   Everything readable is already in the HTML (baked per language by
+   scripts/generate.js); this file only adds interaction.
+   ========================================================================= */
+(function () {
+  "use strict";
+
+  var doc = document.documentElement;
+  var hdr = document.getElementById("hdr");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  /* ---------- Header: a hairline once the page has moved ---------- */
+  function onScroll() {
+    if (hdr) hdr.classList.toggle("is-scrolled", window.scrollY > 8);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Mobile menu ---------- */
+  var burger = document.getElementById("burger");
+  var nav = document.getElementById("nav");
+  function setMenu(open) {
+    if (!burger || !nav) return;
+    burger.setAttribute("aria-expanded", open ? "true" : "false");
+    nav.classList.toggle("is-open", open);
+    hdr.classList.toggle("menu-open", open);
+    doc.classList.toggle("modal-open", open);
+  }
+  if (burger && nav) {
+    burger.addEventListener("click", function () { setMenu(burger.getAttribute("aria-expanded") !== "true"); });
+    $$("a", nav).forEach(function (a) { a.addEventListener("click", function () { setMenu(false); }); });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", function (e) { if (e.matches) setMenu(false); });
+  }
+
+  /* ---------- Language menu ---------- */
+  var lang = document.getElementById("lang");
+  var langBtn = document.getElementById("lang-btn");
+  function setLang(open) {
+    if (!lang) return;
+    lang.classList.toggle("is-open", open);
+    langBtn.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (lang && langBtn) {
+    langBtn.addEventListener("click", function (e) { e.stopPropagation(); setLang(!lang.classList.contains("is-open")); });
+    document.addEventListener("click", function (e) { if (!lang.contains(e.target)) setLang(false); });
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    setLang(false);
+    if (burger && burger.getAttribute("aria-expanded") === "true") { setMenu(false); burger.focus(); }
+  });
+
+  /* ---------- Rails: one item per screen on phones; dots and arrows ---------- */
+  $$("[data-rail]").forEach(function (rail) {
+    var items = Array.prototype.slice.call(rail.children).filter(function (el) { return el.nodeType === 1; });
+    var nav = rail.parentNode.querySelector("[data-rail-nav]");
+    if (!nav) return;
+    if (items.length < 2) { nav.hidden = true; return; }
+    var dotsHost = $("[data-rail-dots]", nav), prev = $("[data-rail-prev]", nav), next = $("[data-rail-next]", nav);
+    var dots = items.map(function () { var s = document.createElement("span"); if (dotsHost) dotsHost.appendChild(s); return s; });
+    var current = 0;
+    function atStart() { return rail.scrollLeft <= 4; }
+    function atEnd() { return rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4; }
+    function update() {
+      var left = rail.getBoundingClientRect().left + parseFloat(getComputedStyle(rail).paddingLeft || 0);
+      var best = 0, bestDist = Infinity;
+      items.forEach(function (it, i) {
+        var d = Math.abs(it.getBoundingClientRect().left - left);
+        if (d < bestDist) { bestDist = d; best = i; }
+      });
+      current = best;
+      // Mark every item that is fully on screen (one on phones, two on tablets).
+      var box = rail.getBoundingClientRect();
+      var shown = items.map(function (it) { var r = it.getBoundingClientRect(); return r.left >= box.left - 2 && r.right <= box.right + 2; });
+      if (shown.indexOf(true) < 0) shown = items.map(function (it, i) { return i === best; });
+      dots.forEach(function (d, i) { d.classList.toggle("on", shown[i]); });
+      if (prev) prev.disabled = atStart();
+      if (next) next.disabled = atEnd();
+    }
+    function go(step) {
+      var target = items[Math.max(0, Math.min(items.length - 1, current + step))];
+      rail.scrollTo({ left: target.offsetLeft - items[0].offsetLeft, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    if (prev) prev.addEventListener("click", function () { go(-1); });
+    if (next) next.addEventListener("click", function () { go(1); });
+    var raf = 0;
+    rail.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(function () { raf = 0; update(); }); }, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+  });
+
+  /* ---------- Phones: one section per screen ---------- */
+  // Upright phones and tablets show one section per screen (see the CSS).
+  // fitSections() gives each section the largest type that still fits one
+  // screen, between the bounds below.
+  var snapMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
+  function snapping() { return doc.classList.contains("snap-page") && !!snapMQ && snapMQ.matches; }
+  var FIT = { kanzlei: [0.82, 1.22], rechtsgebiete: [0.8, 1.2], bewertungen: [0.82, 1.2], aktuelles: [0.8, 1.2] };
+  var probe = null;
+  function screenHeight() {
+    if (!probe) {
+      probe = document.createElement("div");
+      probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
+      document.body.appendChild(probe);
+    }
+    return probe.offsetHeight;
+  }
+  function fitSections() {
+    var on = snapping(), h = on ? screenHeight() : 0;
+    Object.keys(FIT).forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (!sec) return;
+      sec.style.removeProperty("--fit");
+      if (!on) return;
+      var lo = FIT[id][0], hi = FIT[id][1];
+      function fits(f) {
+        sec.style.setProperty("--fit", f.toFixed(3));
+        return sec.offsetHeight <= h + 1;
+      }
+      if (fits(hi) || !fits(lo)) return;
+      for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+      fits(lo);
+    });
+  }
+  var onLayout = [];
+  function layout() { fitSections(); onLayout.forEach(function (fn) { fn(); }); }
+  // Only a change of width or of the small viewport height re-runs the
+  // layout; the browser bars appearing and hiding while scrolling do not.
+  var lastW = window.innerWidth, lastH = 0, layoutTimer = 0;
+  window.addEventListener("resize", function () {
+    clearTimeout(layoutTimer);
+    layoutTimer = setTimeout(function () {
+      var w = window.innerWidth, h = probe ? probe.offsetHeight : 0;
+      if (w === lastW && h === lastH) return;
+      lastW = w; lastH = h;
+      layout();
+    }, 150);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  layout();
+  lastH = probe ? probe.offsetHeight : 0;
+
+  /* ---------- Header colour and section marks ---------- */
+  // Each section of the homepage says whether it is dark, light or a photo
+  // (data-theme). The header takes the colour of the section under it, the
+  // browser bar on phones follows (theme-color), and the marks at the right
+  // edge show where the reader is.
+  var themed = $$("main > section[data-theme]");
+  var themeMeta = document.getElementById("theme-color");
+  var ticks = null, tickLinks = [];
+  var marked = themed.filter(function (s) { return s.id && s.id !== "top" && $(".label", s); });
+  if (marked.length > 2) {
+    ticks = document.createElement("nav");
+    ticks.className = "ticks";
+    // The main navigation already names every section; the marks only
+    // repeat it for the eye and the mouse.
+    ticks.setAttribute("aria-hidden", "true");
+    marked.forEach(function (sec) {
+      var a = document.createElement("a");
+      a.href = "#" + sec.id;
+      a.tabIndex = -1;
+      a.title = $(".label", sec).textContent.trim();
+      ticks.appendChild(a);
+      tickLinks.push(a);
+    });
+    document.body.appendChild(ticks);
+  }
+  function themeOf(sec) {
+    if (!sec) return "light";
+    return (snapping() && sec.getAttribute("data-theme-snap")) || sec.getAttribute("data-theme") || "light";
+  }
+  function sectionAt(y) {
+    for (var i = 0; i < themed.length; i++) {
+      var r = themed[i].getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) return themed[i];
+    }
+    return null;
+  }
+  var lastTheme = "";
+  function paint() {
+    if (!themed.length) return;
+    var hh = hdr ? hdr.offsetHeight : 0;
+    var under = sectionAt(hh / 2), theme = themeOf(under);
+    if (hdr) hdr.setAttribute("data-theme", theme);
+    if (themeMeta && theme !== lastTheme) themeMeta.setAttribute("content", theme === "light" ? "#F3EEE6" : "#6E1F37");
+    lastTheme = theme;
+    if (!ticks) return;
+    var mid = sectionAt(window.innerHeight / 2);
+    ticks.setAttribute("data-theme", themeOf(mid));
+    if (!mid || mid.id === "top") ticks.setAttribute("data-hidden", "");
+    else ticks.removeAttribute("data-hidden");
+    tickLinks.forEach(function (a) {
+      if (mid && a.getAttribute("href") === "#" + mid.id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  var paintRaf = 0;
+  function schedulePaint() { if (!paintRaf) paintRaf = requestAnimationFrame(function () { paintRaf = 0; paint(); }); }
+  window.addEventListener("scroll", schedulePaint, { passive: true });
+  window.addEventListener("resize", schedulePaint);
+  onLayout.push(paint);
+  paint();
+
+  /* ---------- Profile sheets (native <dialog>) ---------- */
+  var lastOpener = null;
+  function closeSheet(dlg) {
+    if (!dlg || !dlg.open) return;
+    dlg.close();
+  }
+  $$("[data-open]").forEach(function (btn) {
+    var dlg = document.getElementById(btn.getAttribute("data-open"));
+    if (!dlg || typeof dlg.showModal !== "function") return;
+    btn.addEventListener("click", function () {
+      lastOpener = btn;
+      dlg.showModal();
+      doc.classList.add("modal-open");
+      var inner = $(".sheet-in", dlg);
+      if (inner) inner.scrollTop = 0;
+    });
+  });
+  $$("dialog.sheet").forEach(function (dlg) {
+    dlg.addEventListener("close", function () {
+      doc.classList.remove("modal-open");
+      if (lastOpener) { try { lastOpener.focus({ preventScroll: true }); } catch (e) { lastOpener.focus(); } }
+    });
+    // A tap outside the sheet (on the dimmed area) closes it.
+    dlg.addEventListener("click", function (e) { if (e.target === dlg) closeSheet(dlg); });
+    $$("[data-close]", dlg).forEach(function (b) { b.addEventListener("click", function () { closeSheet(dlg); }); });
+  });
+
+  /* ---------- Rechtsgebiete: index and text ---------- */
+  // From 1024px the chosen title shows its text in the panel beside the
+  // index (click, focus, or resting the mouse on it). On phones and tablets
+  // a tap opens the text in a sheet.
+  var areasBox = $("[data-areas]");
+  if (areasBox) {
+    var tabs = $$(".area-tab", areasBox);
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+    var areaSheet = document.getElementById("area-sheet");
+    var areaSheetBody = areaSheet && $(".area-sheet-body", areaSheet);
+    var wideMQ = window.matchMedia("(min-width: 1024px)");
+    var hoverMQ = window.matchMedia("(hover: hover) and (pointer: fine)");
+    var activeArea = 0, hoverTimer = 0, wasWide = null;
+    function showArea(i, animate) {
+      var changed = i !== activeArea;
+      activeArea = i;
+      tabs.forEach(function (t, j) {
+        if (j === i) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
+        t.setAttribute("aria-expanded", j === i ? "true" : "false");
+      });
+      panels.forEach(function (p, j) { if (p) { p.hidden = j !== i; p.classList.remove("is-entering"); } });
+      if (animate && changed && !reduceMotion && panels[i]) { void panels[i].offsetWidth; panels[i].classList.add("is-entering"); }
+    }
+    function areaMode() {
+      var wide = wideMQ.matches;
+      if (wide === wasWide) return;
+      wasWide = wide;
+      if (wide) {
+        tabs.forEach(function (t) { t.removeAttribute("aria-haspopup"); });
+        showArea(activeArea, false);
+      } else {
+        tabs.forEach(function (t) { t.removeAttribute("aria-current"); t.removeAttribute("aria-expanded"); t.setAttribute("aria-haspopup", "dialog"); });
+        panels.forEach(function (p) { if (p) { p.hidden = false; p.classList.remove("is-entering"); } });
+      }
+    }
+    function openAreaSheet(i) {
+      if (!areaSheet || !areaSheetBody || typeof areaSheet.showModal !== "function" || !panels[i]) return;
+      var copy = panels[i].cloneNode(true);
+      copy.removeAttribute("id");
+      copy.removeAttribute("aria-labelledby");
+      copy.hidden = false;
+      copy.classList.remove("is-entering");
+      var t = $(".area-title", copy);
+      if (t) t.id = "area-sheet-t";
+      areaSheetBody.innerHTML = "";
+      areaSheetBody.appendChild(copy);
+      lastOpener = tabs[i];
+      areaSheet.showModal();
+      doc.classList.add("modal-open");
+      var inner = $(".sheet-in", areaSheet);
+      if (inner) inner.scrollTop = 0;
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () {
+        if (wideMQ.matches) showArea(i, true); else openAreaSheet(i);
+      });
+      tab.addEventListener("focus", function () { if (wideMQ.matches) showArea(i, true); });
+      tab.addEventListener("mouseenter", function () {
+        if (!wideMQ.matches || !hoverMQ.matches) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(function () { showArea(i, true); }, 120);
+      });
+      tab.addEventListener("mouseleave", function () { clearTimeout(hoverTimer); });
+      tab.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        tabs[(i + step + tabs.length) % tabs.length].focus();
+      });
+    });
+    onLayout.push(areaMode);
+    areaMode();
+  }
+
+  /* ---------- Fokus: the statement lights up word by word ---------- */
+  $$(".lede[data-words]").forEach(function (lede) {
+    if (reduceMotion) return;
+    var words = [];
+    (function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { split(n); return; }
+        if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+        var frag = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement("span");
+          w.className = "w";
+          w.textContent = part;
+          frag.appendChild(w);
+          words.push(w);
+        });
+        n.parentNode.replaceChild(frag, n);
+      });
+    })(lede);
+    if (!words.length) return;
+    lede.classList.add("has-words");
+    var lit = -1;
+    function light(n) {
+      if (n === lit) return;
+      lit = n;
+      words.forEach(function (w, i) { w.classList.toggle("on", i < n); });
+    }
+    // Phones (one section per screen): the words light up one after another
+    // once the section is on screen. Larger screens: they follow the scroll,
+    // from the top of the statement at 80% of the window to its end at 55%.
+    function onScrollWords() {
+      if (snapping()) return;
+      var r = lede.getBoundingClientRect(), vh = window.innerHeight;
+      var p = (vh * 0.8 - r.top) / (vh * 0.25 + r.height);
+      light(Math.round(Math.max(0, Math.min(1, p)) * words.length));
+    }
+    var wordsRaf = 0;
+    window.addEventListener("scroll", function () {
+      if (!wordsRaf) wordsRaf = requestAnimationFrame(function () { wordsRaf = 0; onScrollWords(); });
+    }, { passive: true });
+    if ("IntersectionObserver" in window) {
+      var step = Math.min(55, 1500 / words.length);
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting || !snapping()) return;
+          words.forEach(function (w, i) { w.style.transitionDelay = Math.round(250 + i * step) + "ms"; });
+          light(words.length);
+          setTimeout(function () { words.forEach(function (w) { w.style.transitionDelay = ""; }); }, 250 + words.length * step + 700);
+        });
+      }, { threshold: 0.35 }).observe(lede);
+    }
+    onLayout.push(function () { if (snapping()) { if (lit > 0) light(words.length); } else onScrollWords(); });
+    onScrollWords();
+  });
+
+  /* ---------- Impressum: links open the disclosure first ---------- */
+  var impressum = document.getElementById("impressum");
+  function openImpressum(targetId) {
+    if (!impressum) return;
+    impressum.open = true;
+    var target = document.getElementById(targetId) || impressum;
+    setTimeout(function () { target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }, 60);
+  }
+  $$("[data-impressum]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (!impressum) return;
+      e.preventDefault();
+      openImpressum((a.getAttribute("href") || "#impressum").replace(/^.*#/, ""));
+    });
+  });
+  if (impressum && /^#impressum/.test(location.hash)) openImpressum(location.hash.slice(1));
+
+  /* ---------- Reveal on scroll ---------- */
+  var rv = $$(".rv");
+  if (!("IntersectionObserver" in window) || reduceMotion) {
+    rv.forEach(function (el) { el.classList.add("in"); });
+  } else {
+    // Stagger the elements of one section slightly.
+    $$("section, main").forEach(function (sec) {
+      $$(".rv", sec).forEach(function (el, i) { if (!el.style.transitionDelay) el.style.transitionDelay = Math.min(i, 4) * 90 + "ms"; });
+    });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    // On the one-screen sections of phones, links sit at the bottom edge,
+    // so there the whole screen counts.
+    }, { rootMargin: doc.classList.contains("snap-page") && snapMQ && snapMQ.matches ? "0px" : "0px 0px -8% 0px", threshold: 0.12 });
+    rv.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- Current section in the desktop navigation ---------- */
+  var navLinks = $$('.nav-list a[href^="#"]');
+  if (navLinks.length && "IntersectionObserver" in window) {
+    var map = {};
+    navLinks.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var a = map[en.target.id];
+        if (!a) return;
+        if (en.isIntersecting) { navLinks.forEach(function (x) { x.removeAttribute("aria-current"); }); a.setAttribute("aria-current", "true"); }
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
+  }
+
+  /* ---------- Aktuelles listing: category filter ---------- */
+  var filters = $(".filters");
+  if (filters) {
+    var items = $$("[data-category]", $(".news-list"));
+    var empty = $(".news-empty");
+    $$("button", filters).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var cat = b.getAttribute("data-filter");
+        $$("button", filters).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        var shown = 0;
+        items.forEach(function (it) {
+          var ok = cat === "all" || it.getAttribute("data-category") === cat;
+          it.hidden = !ok; if (ok) shown++;
+        });
+        if (empty) empty.hidden = shown > 0;
+      });
+    });
+  }
+
+  /* ---------- Year ---------- */
+  $$("[data-year]").forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
+})();
