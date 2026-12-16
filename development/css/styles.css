@@ -410,6 +410,7 @@ button { font: inherit; color: inherit; }
    each portrait fills the screen; on desktops three stand in a row. */
 .person { position: relative; display: flex; flex-direction: column; overflow: hidden; color: var(--beige); }
 .person-photo { position: relative; margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--red-deep); }
+.person-photo picture { display: block; width: 100%; height: 100%; }
 .person-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 16%; filter: saturate(0.9); transition: transform 1.2s var(--ease); }
 .person:hover .person-photo img { transform: scale(1.04); }
 .person-body { position: relative; z-index: 2; padding: 22px 0 6px; }
@@ -811,21 +812,26 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
     display: block; height: 100vh; height: 100svh; height: 100dvh; background: var(--red-deep);
     scroll-snap-align: start; scroll-snap-stop: always;
   }
-  /* The photo is shown whole across the width and starts below the
-     header; on the first portrait it starts below the label, so the
-     label never lies on the head. Both edges fade into the dark red. */
-  .snap-page .person-photo {
-    position: absolute; left: 0; right: 0; top: var(--hdr); aspect-ratio: 2 / 3;
+  /* The photo fills the screen from the top, behind the logo. The phone
+     version has more room above the head (the background continued), so
+     the head stands below the logo and the label. A dark red veil keeps
+     logo and label readable; the bottom fades into the text. */
+  .snap-page .person::before {
+    content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--hdr) + 84px);
+    background: linear-gradient(to bottom, rgba(82, 23, 41, 0.9), rgba(82, 23, 41, 0.72) var(--hdr), rgba(82, 23, 41, 0.46) calc(var(--hdr) + 44px), rgba(82, 23, 41, 0));
   }
-  .snap-page .person:first-child .person-photo { top: calc(var(--hdr) + var(--frame-top) + 16px); }
-  .snap-page .person-photo::before,
-  .snap-page .person-photo::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; }
-  .snap-page .person-photo::before { top: 0; height: 32px; background: linear-gradient(to bottom, var(--red-deep), rgba(82, 23, 41, 0)); }
-  .snap-page .person-photo::after { bottom: 0; height: 30%; background: linear-gradient(to top, var(--red-deep), rgba(82, 23, 41, 0)); }
+  .snap-page .person-photo { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 960 / 1680; }
+  /* No label on the second and third portrait: the photo sits a little higher. */
+  .snap-page .person:not(:first-child) .person-photo { top: -24px; }
+  .snap-page .person-photo img { object-position: 50% 0; }
+  .snap-page .person-photo::after {
+    content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 30%;
+    background: linear-gradient(to top, var(--red-deep), rgba(82, 23, 41, 0));
+  }
   .snap-page .person-body {
     position: absolute; left: 0; right: 0; bottom: 0;
-    padding: 120px max(var(--pad), env(safe-area-inset-left)) calc(26px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, rgba(82, 23, 41, 0.98) 0%, rgba(82, 23, 41, 0.92) calc(100% - 120px), rgba(82, 23, 41, 0.5) calc(100% - 60px), rgba(82, 23, 41, 0) 100%);
+    padding: 96px max(var(--pad), env(safe-area-inset-left)) calc(26px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(82, 23, 41, 0.98) 0%, rgba(82, 23, 41, 0.92) calc(100% - 96px), rgba(82, 23, 41, 0.45) calc(100% - 48px), rgba(82, 23, 41, 0) 100%);
   }
 }
 
@@ -833,6 +839,9 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
    face, so the line with his fields and languages moves to "Mehr erfahren". */
 @media (max-width: 719px) and (min-height: 500px) and (max-height: 650px) {
   .snap-page #andrii-krasovytskyi .person-meta { display: none; }
+}
+@media (max-width: 719px) and (min-height: 500px) and (max-height: 600px) {
+  .snap-page .person:not(:first-child) .person-photo { top: -48px; }
 }
 
 /* Phones and tablets: spacing that shrinks with the type on short screens. */
