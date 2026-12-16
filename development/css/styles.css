@@ -802,6 +802,9 @@ html.modal-open { overflow: hidden; }
   .pf-score { font-size: calc(3.1rem * var(--fit, 1)); line-height: 1; }
   .stars { font-size: 1.05rem; }
   .pf-count { margin-top: 6px; font-size: 0.92rem; }
+  /* Google and anwalt.de side by side, the stars under the score. */
+  .rv-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+  .pf-line { flex-direction: column; align-items: flex-start; gap: 8px; }
   .quote { padding-top: 26px; }
   .quote p { font-size: calc(1.2rem * var(--fit, 1)); line-height: 1.5; }
   .quote footer { margin-top: 16px; font-size: 0.86rem; }
