@@ -97,12 +97,9 @@
   /* ---------- Phones: one section per screen ---------- */
   // Upright phones and tablets show one section per screen (see the CSS).
   // fitSections() gives each section the largest type that still fits one
-  // screen, between the bounds below; then the service texts are cut to the
-  // lines that fit, and "Mehr erfahren" opens the rest in place.
+  // screen, between the bounds below.
   var snapMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
-  // [smallest, largest]; a third value "whole" means: grow beyond 1 only
-  // while every service text still shows in full.
-  var FIT = { kanzlei: [0.82, 1.22], rechtsgebiete: [0.86, 1.16, "whole"], anwaelte: [0.86, 1], bewertungen: [0.82, 1.2], aktuelles: [0.8, 1.2] };
+  var FIT = { kanzlei: [0.82, 1.22], rechtsgebiete: [0.8, 1.2], bewertungen: [0.82, 1.2], aktuelles: [0.8, 1.2] };
   var probe = null;
   function screenHeight() {
     if (!probe) {
@@ -119,48 +116,29 @@
       var sec = document.getElementById(id);
       if (!sec) return;
       sec.style.removeProperty("--fit");
-      if (!on || $(".is-open", sec)) return;
-      var lo = FIT[id][0], hi = FIT[id][1], whole = FIT[id][2] === "whole";
-      if (whole) areas.forEach(function (a) { var p = $("p", a); if (p) p.style.removeProperty("-webkit-line-clamp"); });
+      if (!on) return;
+      var lo = FIT[id][0], hi = FIT[id][1];
       function fits(f) {
         sec.style.setProperty("--fit", f.toFixed(3));
-        if (sec.offsetHeight > h + 1) return false;
-        return !whole || f <= 1 || !$$(".area p", sec).some(function (p) { return p.scrollHeight > p.clientHeight + 2; });
+        return sec.offsetHeight <= h + 1;
       }
       if (fits(hi) || !fits(lo)) return;
       for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
       fits(lo);
     });
   }
-  var areas = $$(".area");
-  function clampAreas() {
-    var framed = snapMQ && snapMQ.matches;
-    areas.forEach(function (a) {
-      var p = $("p", a);
-      if (!p || a.classList.contains("is-open")) return;
-      p.style.removeProperty("-webkit-line-clamp");
-      a.classList.remove("is-clamped");
-      if (p.scrollHeight <= p.clientHeight + 2) return;
-      a.classList.add("is-clamped");
-      if (framed) {
-        var lh = parseFloat(window.getComputedStyle(p).lineHeight) || 26;
-        p.style.setProperty("-webkit-line-clamp", String(Math.max(4, Math.floor((p.clientHeight + 2) / lh))));
-      }
-    });
+  // Anwälte on phones: one lawyer per screen, the photo taking the height
+  // the text leaves free. The longest text decides, so that all three
+  // photos have the same size.
+  var phoneMQ = window.matchMedia ? window.matchMedia("(max-width: 719px) and (min-height: 500px)") : null;
+  function equalPhotos() {
+    var photos = $$("#anwaelte .person-photo");
+    photos.forEach(function (p) { p.style.removeProperty("flex"); p.style.removeProperty("height"); });
+    if (!doc.classList.contains("snap-page") || !phoneMQ || !phoneMQ.matches || photos.length < 2) return;
+    var h = Math.min.apply(null, photos.map(function (p) { return p.offsetHeight; }));
+    photos.forEach(function (p) { p.style.flex = "none"; p.style.height = h + "px"; });
   }
-  function layout() { fitSections(); clampAreas(); }
-  areas.forEach(function (a) {
-    var btn = $(".area-more", a), p = $("p", a);
-    if (!btn || !p) return;
-    btn.addEventListener("click", function () {
-      a.classList.add("is-open");
-      p.style.removeProperty("-webkit-line-clamp");
-      if (a.parentNode) a.parentNode.classList.add("has-open");
-      btn.setAttribute("aria-expanded", "true");
-      p.setAttribute("tabindex", "-1");
-      try { p.focus({ preventScroll: true }); } catch (e) { p.focus(); }
-    });
-  });
+  function layout() { fitSections(); equalPhotos(); }
   // Only a change of width or of the small viewport height re-runs the
   // layout; the browser bars appearing and hiding while scrolling do not.
   var lastW = window.innerWidth, lastH = 0, layoutTimer = 0;
@@ -202,6 +180,31 @@
     // A tap outside the sheet (on the dimmed area) closes it.
     dlg.addEventListener("click", function (e) { if (e.target === dlg) closeSheet(dlg); });
     $$("[data-close]", dlg).forEach(function (b) { b.addEventListener("click", function () { closeSheet(dlg); }); });
+  });
+
+  /* ---------- Rechtsgebiete: a title opens its text in a sheet ---------- */
+  // Phones and tablets show only the six titles (desktops show the texts);
+  // a tap opens the text of one area in a sheet.
+  var areaSheet = document.getElementById("area-sheet");
+  var areaSheetBody = areaSheet && $(".area-sheet-body", areaSheet);
+  $$(".area-tab").forEach(function (tab) {
+    var panel = document.getElementById(tab.getAttribute("aria-controls"));
+    tab.setAttribute("aria-haspopup", "dialog");
+    tab.addEventListener("click", function () {
+      if (!areaSheet || !areaSheetBody || !panel || typeof areaSheet.showModal !== "function") return;
+      var copy = panel.cloneNode(true);
+      copy.removeAttribute("id");
+      copy.removeAttribute("aria-labelledby");
+      var t = $(".area-title", copy);
+      if (t) t.id = "area-sheet-t";
+      areaSheetBody.innerHTML = "";
+      areaSheetBody.appendChild(copy);
+      lastOpener = tab;
+      areaSheet.showModal();
+      doc.classList.add("modal-open");
+      var inner = $(".sheet-in", areaSheet);
+      if (inner) inner.scrollTop = 0;
+    });
   });
 
   /* ---------- Impressum: links open the disclosure first ---------- */

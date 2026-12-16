@@ -31,7 +31,7 @@
     <link rel="manifest" href="/staging/site.webmanifest?v=3" />
     <link rel="preload" href="/staging/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/staging/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/staging/css/styles.css?v=6" />
+    <link rel="stylesheet" href="/staging/css/styles.css?v=9" />
     <script>document.documentElement.classList.add("js");</script>
 
     <script type="application/ld+json">
@@ -109,7 +109,7 @@
       <!-- 1 — First screen: the image, the claim, nothing else. -->
       <section class="hero snap" id="top">
         <div class="hero-media" aria-hidden="true">
-          <img class="hero-img" src="/staging/assets/court-building-1920.webp" srcset="/staging/assets/court-building-960.webp 960w, /staging/assets/court-building-1920.webp 1920w" sizes="100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
+          <img class="hero-img" src="/staging/assets/court-building-2070.webp" srcset="/staging/assets/court-building-1280.webp 1280w, /staging/assets/court-building-2070.webp 2070w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
         </div>
         <div class="wrap hero-text">
           <h1 class="hero-title" data-i18n-html="hero.title">Адвокатська канцелярія в Мюнхені</h1>
@@ -138,54 +138,60 @@
         </div>
       </section>
 
-      <!-- 3 — Rechtsgebiete: swipe on phones, grid on larger screens -->
+      <!-- 3 — Rechtsgebiete: on desktops the six texts in three columns; phones
+           and tablets show an index of the titles, a tap opens the text. -->
       <section class="sec snap" id="rechtsgebiete">
         <div class="wrap">
           <h2 class="label rv" data-i18n="services.eyebrow">Сфери права</h2>
-          <div class="rail rail-areas rv" data-rail tabindex="0" aria-label="Сфери права" data-i18n-attr="aria-label:services.eyebrow">
-            <article class="area">
+          <div class="areas rv" data-areas>
+          <ol class="area-index">
+            <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">Загальне кримінальне право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-2" aria-controls="area-2"><span class="num" aria-hidden="true">02</span><span class="area-name" data-i18n="services.a2.title">Економічне кримінальне право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-3" aria-controls="area-3"><span class="num" aria-hidden="true">03</span><span class="area-name" data-i18n="services.a3.title">Торгове та корпоративне право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-4" aria-controls="area-4"><span class="num" aria-hidden="true">04</span><span class="area-name" data-i18n="services.a4.title">Виконавче право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-5" aria-controls="area-5"><span class="num" aria-hidden="true">05</span><span class="area-name" data-i18n="services.a5.title">Право неплатоспроможності та санації</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-6" aria-controls="area-6"><span class="num" aria-hidden="true">06</span><span class="area-name" data-i18n="services.a6.title">Цивільне та договірне право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+          </ol>
+          <div class="area-panels">
+            <article class="area" id="area-1" aria-labelledby="area-tab-1">
               <span class="num" aria-hidden="true">01</span>
               <h3 class="area-title" data-i18n="services.a1.title">Загальне кримінальне право</h3>
               <p data-i18n="services.a1.body">У кримінальному праві ми здійснюємо послідовний і наполегливий захист — від стадії досудового розслідування до судового розгляду. Ми представляємо клієнтів, зокрема, у провадженнях щодо тілесних ушкоджень, шахрайства, крадіжки, грабежу, погроз, примусу, статевих та наркотичних злочинів за Законом про обіг наркотичних засобів (BtMG), у справах щодо порушень правил дорожнього руху, а також під час обшуків та з питань тримання під вартою. На кожній стадії провадження у центрі уваги перебувають Ваші права — за чіткого, стратегічно обґрунтованого та надійного захисту.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Детальніше</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-2" aria-labelledby="area-tab-2">
               <span class="num" aria-hidden="true">02</span>
               <h3 class="area-title" data-i18n="services.a2.title">Економічне кримінальне право</h3>
               <p data-i18n="services.a2.body">В економічному кримінальному праві вирішальне значення мають точний аналіз матеріалів справи та глибоке розуміння господарських взаємозв'язків. Ми представляємо клієнтів у провадженнях щодо шахрайства, зловживання довірою, ухилення від сплати податків, відмивання коштів, у кримінальному праві щодо неплатоспроможності, а також у складних розслідуваннях проти керівників і топ-менеджерів. Наші адвокати працюють із вираженою економічною компетентністю та досвідом провідних юридичних фірм, щоб завчасно запобігати кримінально-правовим ризикам і розробляти чітко структуровану, економічно виважену стратегію захисту.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Детальніше</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-3" aria-labelledby="area-tab-3">
               <span class="num" aria-hidden="true">03</span>
               <h3 class="area-title" data-i18n="services.a3.title">Торгове та корпоративне право</h3>
               <p data-i18n="services.a3.body">У господарському праві ми консультуємо та представляємо підприємства, учасників товариств і засновників із чітким розумінням підприємницьких процесів. Нашими пріоритетами є корпоративне право, заснування підприємств, а також поточний правовий супровід компаній. Ми поєднуємо юридичну точність з економічним мисленням і розробляємо практичні та індивідуальні рішення для Вашого бізнесу.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Детальніше</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-4" aria-labelledby="area-tab-4">
               <span class="num" aria-hidden="true">04</span>
               <h3 class="area-title" data-i18n="services.a4.title">Виконавче право</h3>
               <p data-i18n="services.a4.body">У виконавчому праві ми підтримуємо кредиторів і боржників в ефективному стягненні та захисті від грошових вимог у виконавчому провадженні. Ми перевіряємо та здійснюємо заходи примусового виконання, послідовно домагаємося виконання присуджених вимог і захищаємо від неправомірних виконавчих дій.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Детальніше</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-5" aria-labelledby="area-tab-5">
               <span class="num" aria-hidden="true">05</span>
               <h3 class="area-title" data-i18n="services.a5.title">Право неплатоспроможності та санації</h3>
               <p data-i18n="services.a5.body">У праві неплатоспроможності та санації ми супроводжуємо підприємців і приватних осіб в економічно складних ситуаціях під час правової та структурної реорганізації. Ми представляємо у провадженнях про неплатоспроможність, розробляємо позасудові рішення щодо врегулювання боргів і санації та створюємо юридично надійне підґрунтя для нового економічного старту.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Детальніше</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-6" aria-labelledby="area-tab-6">
               <span class="num" aria-hidden="true">06</span>
               <h3 class="area-title" data-i18n="services.a6.title">Цивільне та договірне право</h3>
               <p data-i18n="services.a6.body">У загальному цивільному та договірному праві ми консультуємо та представляємо клієнтів з усіх питань зобов'язального права. Ми перевіряємо, складаємо та оптимізуємо договори з огляду на правову надійність, економічні ризики та чітку можливість реалізації Ваших вимог.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Детальніше</span></button>
             </article>
           </div>
-          <div class="rail-nav" data-rail-nav>
-            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
-            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Назад" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Далі" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </div>
+        <dialog class="sheet area-sheet" id="area-sheet" aria-labelledby="area-sheet-t">
+          <div class="sheet-in">
+            <button class="sheet-close" type="button" data-close aria-label="Закрити" data-i18n-attr="aria-label:a11y.close"></button>
+            <div class="area-sheet-body"></div>
+          </div>
+        </dialog>
       </section>
 
       <!-- 4 — Anwälte. Andrii Krasovytskyi: wording is the client's legally reviewed
@@ -196,34 +202,29 @@
       <section class="sec snap" id="anwaelte">
         <div class="wrap">
           <h2 class="label rv" data-i18n="nav.lawyers">Адвокати</h2>
-          <div class="rail rail-team rv" data-rail tabindex="0" aria-label="Адвокати" data-i18n-attr="aria-label:nav.lawyers">
+          <div class="team rv">
             <article class="person" id="daniil-shalumov">
-              <figure class="person-photo"><img src="/staging/assets/shalumov2.webp" alt="Daniil Shalumov" width="822" height="1071" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name" data-i18n="lawyers.shalumov.name">Адвокат Daniil Shalumov</h3>
               <p class="person-role" data-i18n="lawyers.shalumov.position">Партнер</p>
               <p class="person-meta" data-i18n="lawyers.shalumov.meta">Кримінальне право · Економічне кримінальне право · Корпоративне право · німецька / англійська / російська</p>
               <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Детальніше</span></button>
             </article>
             <article class="person" id="davor-berov">
-              <figure class="person-photo"><img src="/staging/assets/berov2.webp" alt="Davor Berov" width="756" height="1020" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-berov.webp" alt="Davor Berov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name" data-i18n="lawyers.berov.name">Адвокат Davor Berov</h3>
               <p class="person-role" data-i18n="lawyers.berov.position">Партнер</p>
               <p class="person-meta" data-i18n="lawyers.berov.meta">Міграційне право · Трудове право · Сімейне право · болгарська / македонська / німецька / англійська</p>
               <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Детальніше</span></button>
             </article>
             <article class="person" id="andrii-krasovytskyi">
-              <figure class="person-photo"><img src="/staging/assets/krasovytskyi.webp" alt="Andrii Krasovytskyi" width="1024" height="1536" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-krasovytskyi.webp" alt="Andrii Krasovytskyi" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name">Andrii Krasovytskyi</h3>
               <p class="person-role" data-i18n="ofcounsel.title">Of Counsel з українського права</p>
               <p class="person-note" data-i18n="foreign.andrii.note">Andrii Krasovytskyi є українським адвокатом і зареєстрований Федеральним відомством юстиції Німеччини згідно з § 10 абз. 1 речення 1 № 3 RDG для надання юридичних послуг з українського права. Він не має статусу німецького Rechtsanwalt.</p>
               <p class="person-meta" data-i18n="foreign.andrii.meta">Українське сімейне, цивільне та кримінальне право · Українська / Російська / Німецька</p>
               <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Детальніше</span></button>
             </article>
-          </div>
-          <div class="rail-nav" data-rail-nav>
-            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
-            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Назад" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Далі" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </div>
 
@@ -408,7 +409,7 @@
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/staging/js/main.js?v=6" defer></script>
+    <script src="/staging/js/main.js?v=9" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>

@@ -31,7 +31,7 @@
     <link rel="manifest" href="/staging/site.webmanifest?v=3" />
     <link rel="preload" href="/staging/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/staging/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/staging/css/styles.css?v=6" />
+    <link rel="stylesheet" href="/staging/css/styles.css?v=9" />
     <script>document.documentElement.classList.add("js");</script>
 
     <script type="application/ld+json">
@@ -109,7 +109,7 @@
       <!-- 1 — First screen: the image, the claim, nothing else. -->
       <section class="hero snap" id="top">
         <div class="hero-media" aria-hidden="true">
-          <img class="hero-img" src="/staging/assets/court-building-1920.webp" srcset="/staging/assets/court-building-960.webp 960w, /staging/assets/court-building-1920.webp 1920w" sizes="100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
+          <img class="hero-img" src="/staging/assets/court-building-2070.webp" srcset="/staging/assets/court-building-1280.webp 1280w, /staging/assets/court-building-2070.webp 2070w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
         </div>
         <div class="wrap hero-text">
           <h1 class="hero-title" data-i18n-html="hero.title">Адвокатская канцелярия в Мюнхене</h1>
@@ -138,54 +138,60 @@
         </div>
       </section>
 
-      <!-- 3 — Rechtsgebiete: swipe on phones, grid on larger screens -->
+      <!-- 3 — Rechtsgebiete: on desktops the six texts in three columns; phones
+           and tablets show an index of the titles, a tap opens the text. -->
       <section class="sec snap" id="rechtsgebiete">
         <div class="wrap">
           <h2 class="label rv" data-i18n="services.eyebrow">Области права</h2>
-          <div class="rail rail-areas rv" data-rail tabindex="0" aria-label="Области права" data-i18n-attr="aria-label:services.eyebrow">
-            <article class="area">
+          <div class="areas rv" data-areas>
+          <ol class="area-index">
+            <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">Общее уголовное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-2" aria-controls="area-2"><span class="num" aria-hidden="true">02</span><span class="area-name" data-i18n="services.a2.title">Экономическое уголовное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-3" aria-controls="area-3"><span class="num" aria-hidden="true">03</span><span class="area-name" data-i18n="services.a3.title">Торговое и корпоративное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-4" aria-controls="area-4"><span class="num" aria-hidden="true">04</span><span class="area-name" data-i18n="services.a4.title">Исполнительное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-5" aria-controls="area-5"><span class="num" aria-hidden="true">05</span><span class="area-name" data-i18n="services.a5.title">Право несостоятельности и санации</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-6" aria-controls="area-6"><span class="num" aria-hidden="true">06</span><span class="area-name" data-i18n="services.a6.title">Гражданское и договорное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+          </ol>
+          <div class="area-panels">
+            <article class="area" id="area-1" aria-labelledby="area-tab-1">
               <span class="num" aria-hidden="true">01</span>
               <h3 class="area-title" data-i18n="services.a1.title">Общее уголовное право</h3>
               <p data-i18n="services.a1.body">В сфере уголовного права мы осуществляем последовательную и настойчивую защиту на всех этапах — от предварительного следствия до главного судебного разбирательства. Мы представляем интересы доверителей, в частности, по делам о причинении вреда здоровью, мошенничестве, краже, грабеже, угрозах, принуждении, преступлениях против половой неприкосновенности и преступлениях, связанных с наркотиками по Закону об обороте наркотических средств (BtMG), по уголовным делам в сфере дорожного движения, а также при обысках и вопросах содержания под стражей. На каждом этапе процесса в центре внимания находятся Ваши права — мы обеспечиваем чёткую, стратегически обоснованную и устойчивую защиту.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Подробнее</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-2" aria-labelledby="area-tab-2">
               <span class="num" aria-hidden="true">02</span>
               <h3 class="area-title" data-i18n="services.a2.title">Экономическое уголовное право</h3>
               <p data-i18n="services.a2.body">В экономическом уголовном праве решающее значение имеют точный анализ материалов дела и глубокое понимание экономических взаимосвязей. Мы представляем интересы доверителей по делам о мошенничестве, злоупотреблении доверием, уклонении от уплаты налогов, отмывании денег, в сфере уголовного банкротного права, а также в сложных расследованиях в отношении руководителей и топ-менеджеров. Наши адвокаты обладают выраженной экономической компетенцией и опытом работы в ведущих юридических фирмах экономического профиля, что позволяет своевременно предотвращать уголовно-правовые риски и разрабатывать чётко структурированную, продуманную с экономической точки зрения стратегию защиты.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Подробнее</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-3" aria-labelledby="area-tab-3">
               <span class="num" aria-hidden="true">03</span>
               <h3 class="area-title" data-i18n="services.a3.title">Торговое и корпоративное право</h3>
               <p data-i18n="services.a3.body">В сфере хозяйственного права мы консультируем и представляем интересы предприятий, участников обществ и учредителей, глубоко понимая логику предпринимательской деятельности. Наши приоритетные направления — корпоративное право, создание предприятий, а также текущее юридическое сопровождение компаний. Мы сочетаем юридическую точность с экономическим мышлением и разрабатываем практичные и индивидуально выстроенные решения для Вашего бизнеса.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Подробнее</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-4" aria-labelledby="area-tab-4">
               <span class="num" aria-hidden="true">04</span>
               <h3 class="area-title" data-i18n="services.a4.title">Исполнительное право</h3>
               <p data-i18n="services.a4.body">В сфере исполнительного права мы оказываем поддержку кредиторам и должникам в эффективном взыскании и защите от денежных требований в рамках принудительного исполнения. Мы проводим проверку и осуществляем меры принудительного взыскания, последовательно реализуем требования, подтверждённые исполнительным документом, и защищаем от недопустимых исполнительных действий.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Подробнее</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-5" aria-labelledby="area-tab-5">
               <span class="num" aria-hidden="true">05</span>
               <h3 class="area-title" data-i18n="services.a5.title">Право несостоятельности и санации</h3>
               <p data-i18n="services.a5.body">В области права несостоятельности и санации мы сопровождаем предпринимателей и частных лиц в исключительных экономических ситуациях при правовой и структурной реорганизации. Мы представляем интересы в процедурах банкротства, разрабатываем внесудебные решения по урегулированию задолженности и санации и создаём юридически надёжную основу для нового экономического старта.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Подробнее</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-6" aria-labelledby="area-tab-6">
               <span class="num" aria-hidden="true">06</span>
               <h3 class="area-title" data-i18n="services.a6.title">Гражданское и договорное право</h3>
               <p data-i18n="services.a6.body">В сфере общего гражданского и договорного права мы консультируем и представляем интересы доверителей по всем вопросам обязательственного права. Мы проверяем, разрабатываем и оптимизируем договоры с точки зрения юридической устойчивости, экономических рисков и чёткой исполнимости Ваших требований.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Подробнее</span></button>
             </article>
           </div>
-          <div class="rail-nav" data-rail-nav>
-            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
-            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Назад" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Далее" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </div>
+        <dialog class="sheet area-sheet" id="area-sheet" aria-labelledby="area-sheet-t">
+          <div class="sheet-in">
+            <button class="sheet-close" type="button" data-close aria-label="Закрыть" data-i18n-attr="aria-label:a11y.close"></button>
+            <div class="area-sheet-body"></div>
+          </div>
+        </dialog>
       </section>
 
       <!-- 4 — Anwälte. Andrii Krasovytskyi: wording is the client's legally reviewed
@@ -196,34 +202,29 @@
       <section class="sec snap" id="anwaelte">
         <div class="wrap">
           <h2 class="label rv" data-i18n="nav.lawyers">Адвокаты</h2>
-          <div class="rail rail-team rv" data-rail tabindex="0" aria-label="Адвокаты" data-i18n-attr="aria-label:nav.lawyers">
+          <div class="team rv">
             <article class="person" id="daniil-shalumov">
-              <figure class="person-photo"><img src="/staging/assets/shalumov2.webp" alt="Daniil Shalumov" width="822" height="1071" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name" data-i18n="lawyers.shalumov.name">RA Daniil Shalumov</h3>
               <p class="person-role" data-i18n="lawyers.shalumov.position">Партнёр</p>
               <p class="person-meta" data-i18n="lawyers.shalumov.meta">Уголовное право · Экономическое уголовное право · Корпоративное право · немецкий / английский / русский</p>
               <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Подробнее</span></button>
             </article>
             <article class="person" id="davor-berov">
-              <figure class="person-photo"><img src="/staging/assets/berov2.webp" alt="Davor Berov" width="756" height="1020" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-berov.webp" alt="Davor Berov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name" data-i18n="lawyers.berov.name">RA Davor Berov</h3>
               <p class="person-role" data-i18n="lawyers.berov.position">Партнёр</p>
               <p class="person-meta" data-i18n="lawyers.berov.meta">Миграционное право · Трудовое право · Семейное право · болгарский / македонский / немецкий / английский</p>
               <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Подробнее</span></button>
             </article>
             <article class="person" id="andrii-krasovytskyi">
-              <figure class="person-photo"><img src="/staging/assets/krasovytskyi.webp" alt="Andrii Krasovytskyi" width="1024" height="1536" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-krasovytskyi.webp" alt="Andrii Krasovytskyi" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name">Andrii Krasovytskyi</h3>
               <p class="person-role" data-i18n="ofcounsel.title">Of Counsel по украинскому праву</p>
               <p class="person-note" data-i18n="foreign.andrii.note">Андрий Красовицкий является украинским адвокатом и зарегистрирован Федеральным ведомством юстиции Германии согласно § 10 абз. 1 предл. 1 № 3 RDG для оказания юридических услуг по украинскому праву. Он не имеет статуса немецкого Rechtsanwalt.</p>
               <p class="person-meta" data-i18n="foreign.andrii.meta">Украинское семейное, гражданское и уголовное право · Украинский / Русский / Немецкий</p>
               <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Подробнее</span></button>
             </article>
-          </div>
-          <div class="rail-nav" data-rail-nav>
-            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
-            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Назад" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Далее" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </div>
 
@@ -408,7 +409,7 @@
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/staging/js/main.js?v=6" defer></script>
+    <script src="/staging/js/main.js?v=9" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>

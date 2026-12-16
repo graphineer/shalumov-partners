@@ -31,7 +31,7 @@
     <link rel="manifest" href="/staging/site.webmanifest?v=3" />
     <link rel="preload" href="/staging/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/staging/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/staging/css/styles.css?v=6" />
+    <link rel="stylesheet" href="/staging/css/styles.css?v=9" />
     <script>document.documentElement.classList.add("js");</script>
 
     <script type="application/ld+json">
@@ -109,7 +109,7 @@
       <!-- 1 — First screen: the image, the claim, nothing else. -->
       <section class="hero snap" id="top">
         <div class="hero-media" aria-hidden="true">
-          <img class="hero-img" src="/staging/assets/court-building-1920.webp" srcset="/staging/assets/court-building-960.webp 960w, /staging/assets/court-building-1920.webp 1920w" sizes="100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
+          <img class="hero-img" src="/staging/assets/court-building-2070.webp" srcset="/staging/assets/court-building-1280.webp 1280w, /staging/assets/court-building-2070.webp 2070w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
         </div>
         <div class="wrap hero-text">
           <h1 class="hero-title" data-i18n-html="hero.title">Your rights deserve full commitment</h1>
@@ -138,54 +138,60 @@
         </div>
       </section>
 
-      <!-- 3 — Rechtsgebiete: swipe on phones, grid on larger screens -->
+      <!-- 3 — Rechtsgebiete: on desktops the six texts in three columns; phones
+           and tablets show an index of the titles, a tap opens the text. -->
       <section class="sec snap" id="rechtsgebiete">
         <div class="wrap">
           <h2 class="label rv" data-i18n="services.eyebrow">Practice Areas</h2>
-          <div class="rail rail-areas rv" data-rail tabindex="0" aria-label="Practice Areas" data-i18n-attr="aria-label:services.eyebrow">
-            <article class="area">
+          <div class="areas rv" data-areas>
+          <ol class="area-index">
+            <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">General Criminal Law</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-2" aria-controls="area-2"><span class="num" aria-hidden="true">02</span><span class="area-name" data-i18n="services.a2.title">White-Collar Criminal Law</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-3" aria-controls="area-3"><span class="num" aria-hidden="true">03</span><span class="area-name" data-i18n="services.a3.title">Commercial and Corporate Law</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-4" aria-controls="area-4"><span class="num" aria-hidden="true">04</span><span class="area-name" data-i18n="services.a4.title">Enforcement Law</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-5" aria-controls="area-5"><span class="num" aria-hidden="true">05</span><span class="area-name" data-i18n="services.a5.title">Insolvency and Restructuring Law</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-6" aria-controls="area-6"><span class="num" aria-hidden="true">06</span><span class="area-name" data-i18n="services.a6.title">Civil and Contract Law</span><span class="area-plus" aria-hidden="true"></span></button></li>
+          </ol>
+          <div class="area-panels">
+            <article class="area" id="area-1" aria-labelledby="area-tab-1">
               <span class="num" aria-hidden="true">01</span>
               <h3 class="area-title" data-i18n="services.a1.title">General Criminal Law</h3>
               <p data-i18n="services.a1.body">In criminal law, we defend our clients consistently and assertively, from the investigation stage through to the main trial. We represent clients in proceedings involving, among others, assault, fraud, theft, robbery, threats, coercion, sexual offenses and drug offenses under the German Narcotics Act (BtMG), as well as in traffic criminal matters and in connection with house searches and questions of detention. At every stage of the proceedings, your rights remain at the center of a clear, strategically grounded and resilient defense.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Learn more</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-2" aria-labelledby="area-tab-2">
               <span class="num" aria-hidden="true">02</span>
               <h3 class="area-title" data-i18n="services.a2.title">White-Collar Criminal Law</h3>
               <p data-i18n="services.a2.body">In white-collar criminal law, precise case-file analysis and a deep understanding of commercial contexts are decisive. We represent clients in proceedings involving fraud, breach of trust, tax evasion and money laundering, in insolvency criminal law, and in complex investigations against managing directors and executives. Our attorneys bring pronounced commercial expertise and experience from leading business law firms to prevent criminal-law risks at an early stage and to develop a clearly structured, commercially sound defense strategy.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Learn more</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-3" aria-labelledby="area-tab-3">
               <span class="num" aria-hidden="true">03</span>
               <h3 class="area-title" data-i18n="services.a3.title">Commercial and Corporate Law</h3>
               <p data-i18n="services.a3.body">In business law, we advise and represent companies, shareholders and founders with a clear understanding of entrepreneurial processes. Our focus lies in corporate law, company formations and the ongoing legal support of businesses. We combine legal precision with commercial thinking and develop practical, tailor-made solutions for your enterprise.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Learn more</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-4" aria-labelledby="area-tab-4">
               <span class="num" aria-hidden="true">04</span>
               <h3 class="area-title" data-i18n="services.a4.title">Enforcement Law</h3>
               <p data-i18n="services.a4.body">In enforcement law, we support both creditors and debtors in the effective pursuit and defense of monetary claims within compulsory enforcement proceedings. We review and pursue enforcement measures, consistently enforce titled claims and defend against impermissible enforcement actions.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Learn more</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-5" aria-labelledby="area-tab-5">
               <span class="num" aria-hidden="true">05</span>
               <h3 class="area-title" data-i18n="services.a5.title">Insolvency and Restructuring Law</h3>
               <p data-i18n="services.a5.body">In insolvency and restructuring law, we guide entrepreneurs and private individuals through exceptional financial situations toward a legal and structural realignment. We provide representation in insolvency proceedings, develop out-of-court debt settlement and restructuring solutions, and establish legally sound foundations for a fresh economic start.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Learn more</span></button>
             </article>
-            <article class="area">
+            <article class="area" id="area-6" aria-labelledby="area-tab-6">
               <span class="num" aria-hidden="true">06</span>
               <h3 class="area-title" data-i18n="services.a6.title">Civil and Contract Law</h3>
               <p data-i18n="services.a6.body">In general civil law and contract law, we advise and represent clients on all matters of the law of obligations. We review, draft and optimize contracts with regard to legal resilience, commercial risks and the clear enforceability of your claims.</p>
-              <button class="more-btn area-more" type="button" aria-expanded="false"><span data-i18n="services.more">Learn more</span></button>
             </article>
           </div>
-          <div class="rail-nav" data-rail-nav>
-            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
-            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Previous" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Next" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </div>
+        <dialog class="sheet area-sheet" id="area-sheet" aria-labelledby="area-sheet-t">
+          <div class="sheet-in">
+            <button class="sheet-close" type="button" data-close aria-label="Close" data-i18n-attr="aria-label:a11y.close"></button>
+            <div class="area-sheet-body"></div>
+          </div>
+        </dialog>
       </section>
 
       <!-- 4 — Anwälte. Andrii Krasovytskyi: wording is the client's legally reviewed
@@ -196,34 +202,29 @@
       <section class="sec snap" id="anwaelte">
         <div class="wrap">
           <h2 class="label rv" data-i18n="nav.lawyers">Attorneys</h2>
-          <div class="rail rail-team rv" data-rail tabindex="0" aria-label="Attorneys" data-i18n-attr="aria-label:nav.lawyers">
+          <div class="team rv">
             <article class="person" id="daniil-shalumov">
-              <figure class="person-photo"><img src="/staging/assets/shalumov2.webp" alt="Daniil Shalumov" width="822" height="1071" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name" data-i18n="lawyers.shalumov.name">RA Daniil Shalumov</h3>
               <p class="person-role" data-i18n="lawyers.shalumov.position">Partner</p>
               <p class="person-meta" data-i18n="lawyers.shalumov.meta">Criminal Law · White-Collar Criminal Law · Corporate Law · German / English / Russian</p>
               <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Learn more</span></button>
             </article>
             <article class="person" id="davor-berov">
-              <figure class="person-photo"><img src="/staging/assets/berov2.webp" alt="Davor Berov" width="756" height="1020" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-berov.webp" alt="Davor Berov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name" data-i18n="lawyers.berov.name">RA Davor Berov</h3>
               <p class="person-role" data-i18n="lawyers.berov.position">Partner</p>
               <p class="person-meta" data-i18n="lawyers.berov.meta">Immigration Law · Employment Law · Family Law · Bulgarian / Macedonian / German / English</p>
               <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Learn more</span></button>
             </article>
             <article class="person" id="andrii-krasovytskyi">
-              <figure class="person-photo"><img src="/staging/assets/krasovytskyi.webp" alt="Andrii Krasovytskyi" width="1024" height="1536" loading="lazy" decoding="async" /></figure>
+              <figure class="person-photo"><img src="/staging/assets/team-krasovytskyi.webp" alt="Andrii Krasovytskyi" width="960" height="1440" loading="lazy" decoding="async" /></figure>
               <h3 class="person-name">Andrii Krasovytskyi</h3>
               <p class="person-role" data-i18n="ofcounsel.title">Of Counsel for Ukrainian Law</p>
               <p class="person-note" data-i18n="foreign.andrii.note">Andrii Krasovytskyi is a Ukrainian Advocate, registered with the German Federal Office of Justice under § 10 (1) sentence 1 no. 3 RDG for legal services in Ukrainian law. He is not admitted as a German Rechtsanwalt.</p>
               <p class="person-meta" data-i18n="foreign.andrii.meta">Ukrainian family, civil and criminal law · Ukrainian / Russian / German</p>
               <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Learn more</span></button>
             </article>
-          </div>
-          <div class="rail-nav" data-rail-nav>
-            <div class="rail-dots" data-rail-dots aria-hidden="true"></div>
-            <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Previous" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
-            <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Next" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
         </div>
 
@@ -408,7 +409,7 @@
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/staging/js/main.js?v=6" defer></script>
+    <script src="/staging/js/main.js?v=9" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>
