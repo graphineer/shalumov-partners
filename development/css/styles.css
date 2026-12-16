@@ -323,7 +323,6 @@ button { font: inherit; color: inherit; }
   .rail::after { display: none; }
   .rail > * { margin-right: 0; }
   .rail-nav { display: none; }
-  .rail-team { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 52px; }
 }
 
 /* Rechtsgebiete: an index of the six titles. Phones and tablets: a tap
@@ -395,7 +394,14 @@ button { font: inherit; color: inherit; }
 
 /* From 1280px the cards are wide enough to carry the text on the photo;
    between 1024 and 1279px it stands below the photo. */
-@media (min-width: 1024px) { .rail-team { gap: 24px; } }
+/* The three portraits: one below the other on narrow screens (on phones
+   held upright one per screen, see below), side by side from 720px. */
+.team { display: grid; gap: 44px; }
+@media (min-width: 720px) {
+  .team { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .person-photo { aspect-ratio: 3 / 4; }
+}
+@media (min-width: 1024px) { .team { gap: 24px; } }
 @media (min-width: 1280px) {
   .person { display: block; aspect-ratio: 3 / 4.4; }
   .person-photo { position: absolute; inset: 0; aspect-ratio: auto; }
@@ -737,33 +743,6 @@ html.modal-open { overflow: hidden; }
   .snap-page .area-index li { flex: 1 0 auto; display: flex; }
   .snap-page .area-tab { align-items: center; align-content: center; }
 
-  /* Anwälte: each portrait fills the screen; name and text lie on the
-     photo, above the arrows. */
-  .snap-page #anwaelte { padding: 0; }
-  .snap-page #anwaelte > .wrap { position: relative; max-width: none; padding: 0; }
-  .snap-page #anwaelte .label {
-    position: absolute; z-index: 4; top: calc(var(--hdr) + 26px); left: max(var(--pad), env(safe-area-inset-left));
-    margin: 0; pointer-events: none;
-  }
-  .snap-page .rail-team { flex: 1 0 auto; margin: 0; padding: 0; scroll-padding-inline: 0; }
-  .snap-page .rail-team::after { display: none; }
-  .snap-page .rail-team > * { flex: 0 0 100%; margin: 0; }
-  .snap-page .person { display: block; min-height: 100vh; min-height: 100svh; background: var(--red-deep); }
-  .snap-page .person::before {
-    content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--hdr) + 120px);
-    background: linear-gradient(to bottom, rgba(82, 23, 41, 0.82), rgba(82, 23, 41, 0));
-  }
-  .snap-page .person-photo { position: absolute; inset: 0; aspect-ratio: auto; }
-  .snap-page .person-body {
-    position: absolute; left: 0; right: 0; bottom: 0;
-    padding: 150px max(var(--pad), env(safe-area-inset-left)) calc(84px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, rgba(82, 23, 41, 0.98) 0%, rgba(82, 23, 41, 0.92) calc(100% - 150px), rgba(82, 23, 41, 0) 100%);
-  }
-  .snap-page #anwaelte .rail-nav {
-    position: absolute; z-index: 4; left: max(var(--pad), env(safe-area-inset-left)); right: max(var(--pad), env(safe-area-inset-right));
-    bottom: calc(26px + env(safe-area-inset-bottom)); margin: 0;
-  }
-
   /* Bewertungen and Aktuelles: the links sit at the foot of the screen. */
   .snap-page .rv-links, .snap-page #aktuelles .text-link { margin-top: auto; }
   .snap-page .rail-reviews + .rail-nav { margin-bottom: 22px; }
@@ -775,8 +754,30 @@ html.modal-open { overflow: hidden; }
 @media (max-width: 1023px) and (min-height: 500px) and (max-height: 700px) {
   .snap-page .news-lead .news-excerpt { -webkit-line-clamp: 2; }
 }
-@media (min-width: 720px) and (max-width: 1023px) and (min-height: 500px) {
-  .snap-page .rail-team > * { flex-basis: 50%; }
+/* Phones held upright, Anwälte: one portrait per screen, one below the
+   other, each a stop of the page; name and text lie on the photo. */
+@media (max-width: 719px) and (min-height: 500px) {
+  .snap-page #anwaelte { padding: 0; }
+  .snap-page #anwaelte > .wrap { position: relative; max-width: none; padding: 0; }
+  .snap-page #anwaelte .label {
+    position: absolute; z-index: 4; top: calc(var(--hdr) + 26px); left: max(var(--pad), env(safe-area-inset-left));
+    margin: 0; pointer-events: none;
+  }
+  .snap-page .team { display: block; }
+  .snap-page .person {
+    display: block; height: 100vh; height: 100svh; background: var(--red-deep);
+    scroll-snap-align: start; scroll-snap-stop: always;
+  }
+  .snap-page .person::before {
+    content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--hdr) + 120px);
+    background: linear-gradient(to bottom, rgba(82, 23, 41, 0.82), rgba(82, 23, 41, 0));
+  }
+  .snap-page .person-photo { position: absolute; inset: 0; aspect-ratio: auto; }
+  .snap-page .person-body {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 150px max(var(--pad), env(safe-area-inset-left)) calc(36px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(82, 23, 41, 0.98) 0%, rgba(82, 23, 41, 0.92) calc(100% - 150px), rgba(82, 23, 41, 0) 100%);
+  }
 }
 /* Phones and tablets: larger type. Sizes are multiplied by --fit, which
    main.js sets per section to the largest value that still fits one
@@ -815,4 +816,14 @@ html.modal-open { overflow: hidden; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .rv { opacity: 1; transform: none; }
+}
+
+/* Tablets: the three portraits stand side by side in narrow columns, so
+   their type is smaller than on phones. */
+@media (min-width: 720px) and (max-width: 1023px) {
+  .person-body { padding-top: 16px; }
+  .person-name { font-size: 1.3rem; line-height: 1.15; }
+  .person-role { margin-top: 6px; font-size: 0.66rem; letter-spacing: 0.1em; }
+  .person-meta { margin-top: 8px; font-size: 0.84rem; }
+  .person-note { margin-top: 8px; font-size: 0.76rem; }
 }
