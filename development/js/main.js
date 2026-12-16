@@ -94,13 +94,20 @@
     update();
   });
 
-  /* ---------- Phones: one section per screen ---------- */
-  // Upright phones and tablets show one section per screen (see the CSS).
-  // fitSections() gives each section the largest type that still fits one
-  // screen, between the bounds below.
+  /* ---------- One section per screen ---------- */
+  // Upright phones and tablets move one section per swipe; on every screen
+  // at least 500px tall each section is one frame (see the CSS).
+  // fitSections() sets one factor for the whole page (--fit on <html>): the
+  // largest value up to 1 at which every framed section fits the small
+  // viewport, i.e. the screen with the browser bar shown. One factor for all
+  // sections keeps the sizes of the type in the same proportion everywhere.
   var snapMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
+  var frameMQ = window.matchMedia ? window.matchMedia("(min-height: 500px)") : null;
   function snapping() { return doc.classList.contains("snap-page") && !!snapMQ && snapMQ.matches; }
-  var FIT = { kanzlei: [0.82, 1.22], rechtsgebiete: [0.8, 1.2], bewertungen: [0.82, 1.2], aktuelles: [0.8, 1.2] };
+  function framed() { return doc.classList.contains("snap-page") && !!frameMQ && frameMQ.matches; }
+  // Fokus is fitted on its own afterwards: its statement is the only text of
+  // that size on the page, and the Russian and Ukrainian texts are longer.
+  var FIT_IDS = ["rechtsgebiete", "bewertungen", "aktuelles", "kontakt"], FIT_MIN = 0.8, LEAD_MIN = 0.72;
   var probe = null;
   function screenHeight() {
     if (!probe) {
@@ -111,22 +118,40 @@
     }
     return probe.offsetHeight;
   }
+  function search(fits, lo, hi) {
+    if (fits(hi)) return hi;
+    if (fits(lo)) { for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; } }
+    fits(lo);
+    return lo;
+  }
   function fitSections() {
-    var on = snapping(), h = on ? screenHeight() : 0;
-    Object.keys(FIT).forEach(function (id) {
+    var fokus = document.getElementById("kanzlei");
+    doc.style.removeProperty("--fit");
+    if (fokus) fokus.style.removeProperty("--fit-lead");
+    if (!framed()) return;
+    var h = screenHeight();
+    // On phones and tablets the footer follows Kontakt below the screen, so
+    // only the contact part has to fit there.
+    var secs = FIT_IDS.map(function (id) {
       var sec = document.getElementById(id);
-      if (!sec) return;
-      sec.style.removeProperty("--fit");
-      if (!on) return;
-      var lo = FIT[id][0], hi = FIT[id][1];
-      function fits(f) {
-        sec.style.setProperty("--fit", f.toFixed(3));
-        return sec.offsetHeight <= h + 1;
-      }
-      if (fits(hi) || !fits(lo)) return;
-      for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
-      fits(lo);
-    });
+      return sec && id === "kontakt" && snapping() ? $(".contact", sec) || sec : sec;
+    }).filter(Boolean);
+    if (!secs.length) return;
+    doc.classList.add("fit-measure");
+    function fits(f) {
+      doc.style.setProperty("--fit", f.toFixed(3));
+      return secs.every(function (sec) { return sec.offsetHeight <= h + 1; });
+    }
+    var f = search(fits, FIT_MIN, 1);
+    if (f === 1) doc.style.removeProperty("--fit");
+    if (fokus) {
+      var g = search(function (x) {
+        fokus.style.setProperty("--fit-lead", x.toFixed(3));
+        return fokus.offsetHeight <= h + 1;
+      }, Math.min(LEAD_MIN, f), f);
+      if (g === f) fokus.style.removeProperty("--fit-lead");
+    }
+    doc.classList.remove("fit-measure");
   }
   var onLayout = [];
   function layout() { fitSections(); onLayout.forEach(function (fn) { fn(); }); }
@@ -341,11 +366,12 @@
     }
     // Phones (one section per screen): the words light up one after another
     // once the section is on screen. Larger screens: they follow the scroll,
-    // from the top of the statement at 80% of the window to its end at 55%.
+    // from the top of the statement at 80% of the window to its end at 70%,
+    // so all words are lit when the section fills the window.
     function onScrollWords() {
       if (snapping()) return;
       var r = lede.getBoundingClientRect(), vh = window.innerHeight;
-      var p = (vh * 0.8 - r.top) / (vh * 0.25 + r.height);
+      var p = (vh * 0.8 - r.top) / (vh * 0.1 + r.height);
       light(Math.round(Math.max(0, Math.min(1, p)) * words.length));
     }
     var wordsRaf = 0;
