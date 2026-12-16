@@ -188,8 +188,10 @@
     var hh = hdr ? hdr.offsetHeight : 0;
     var under = sectionAt(hh / 2), theme = themeOf(under);
     if (hdr) hdr.setAttribute("data-theme", theme);
-    if (themeMeta && theme !== lastTheme) themeMeta.setAttribute("content", theme === "light" ? "#F3EEE6" : "#6E1F37");
-    lastTheme = theme;
+    // The browser bar: beige, dark red, or the dark of the hero photo.
+    var bar = theme === "light" ? "#F3EEE6" : under && under.id === "top" ? "#211915" : "#6E1F37";
+    if (themeMeta && bar !== lastTheme) themeMeta.setAttribute("content", bar);
+    lastTheme = bar;
     if (!ticks) return;
     var mid = sectionAt(window.innerHeight / 2);
     ticks.setAttribute("data-theme", themeOf(mid));
