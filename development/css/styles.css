@@ -811,16 +811,28 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
     display: block; height: 100vh; height: 100svh; height: 100dvh; background: var(--red-deep);
     scroll-snap-align: start; scroll-snap-stop: always;
   }
-  .snap-page .person::before {
-    content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: calc(var(--hdr) + 120px);
-    background: linear-gradient(to bottom, rgba(82, 23, 41, 0.82), rgba(82, 23, 41, 0));
+  /* The photo is shown whole across the width and starts below the
+     header; on the first portrait it starts below the label, so the
+     label never lies on the head. Both edges fade into the dark red. */
+  .snap-page .person-photo {
+    position: absolute; left: 0; right: 0; top: var(--hdr); aspect-ratio: 2 / 3;
   }
-  .snap-page .person-photo { position: absolute; inset: 0; aspect-ratio: auto; }
+  .snap-page .person:first-child .person-photo { top: calc(var(--hdr) + var(--frame-top) + 16px); }
+  .snap-page .person-photo::before,
+  .snap-page .person-photo::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; }
+  .snap-page .person-photo::before { top: 0; height: 32px; background: linear-gradient(to bottom, var(--red-deep), rgba(82, 23, 41, 0)); }
+  .snap-page .person-photo::after { bottom: 0; height: 30%; background: linear-gradient(to top, var(--red-deep), rgba(82, 23, 41, 0)); }
   .snap-page .person-body {
     position: absolute; left: 0; right: 0; bottom: 0;
-    padding: 150px max(var(--pad), env(safe-area-inset-left)) calc(36px + env(safe-area-inset-bottom));
-    background: linear-gradient(to top, rgba(82, 23, 41, 0.98) 0%, rgba(82, 23, 41, 0.92) calc(100% - 150px), rgba(82, 23, 41, 0) 100%);
+    padding: 120px max(var(--pad), env(safe-area-inset-left)) calc(26px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(82, 23, 41, 0.98) 0%, rgba(82, 23, 41, 0.92) calc(100% - 120px), rgba(82, 23, 41, 0.5) calc(100% - 60px), rgba(82, 23, 41, 0) 100%);
   }
+}
+
+/* Short phones: Andrii's note must stay under his name and clear of his
+   face, so the line with his fields and languages moves to "Mehr erfahren". */
+@media (max-width: 719px) and (min-height: 500px) and (max-height: 650px) {
+  .snap-page #andrii-krasovytskyi .person-meta { display: none; }
 }
 
 /* Phones and tablets: spacing that shrinks with the type on short screens. */
