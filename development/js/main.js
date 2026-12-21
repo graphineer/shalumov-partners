@@ -95,14 +95,14 @@
   });
 
   /* ---------- One section per screen ---------- */
-  // Upright phones and tablets move one section per swipe; on every screen
-  // at least 500px tall each section is one frame (see the CSS).
+  // Upright phones and tablets move one section per swipe, and each section
+  // is one frame (see the CSS); desktops scroll freely.
   // fitSections() sets one factor for the whole page (--fit on <html>): the
   // largest value up to 1 at which every framed section fits the small
   // viewport, i.e. the screen with the browser bar shown. One factor for all
   // sections keeps the sizes of the type in the same proportion everywhere.
   var snapMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
-  var frameMQ = window.matchMedia ? window.matchMedia("(min-height: 500px)") : null;
+  var frameMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
   function snapping() { return doc.classList.contains("snap-page") && !!snapMQ && snapMQ.matches; }
   function framed() { return doc.classList.contains("snap-page") && !!frameMQ && frameMQ.matches; }
   // Fokus is fitted on its own afterwards: its statement is the only text of
@@ -261,39 +261,43 @@
     $$("[data-close]", dlg).forEach(function (b) { b.addEventListener("click", function () { closeSheet(dlg); }); });
   });
 
-  /* ---------- Rechtsgebiete: index and text ---------- */
-  // From 1024px the chosen title shows its text in the panel beside the
-  // index (click, focus, or resting the mouse on it). On phones and tablets
-  // a tap opens the text in a sheet.
+  /* ---------- Rechtsgebiete: accordion on desktops, sheets elsewhere ---------- */
+  // From 1024px each title opens its text directly below it (click or
+  // Enter/Space); opening one closes the other, a second click closes it.
+  // On phones and tablets a tap opens the text in a sheet.
   var areasBox = $("[data-areas]");
   if (areasBox) {
     var tabs = $$(".area-tab", areasBox);
     var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+    var rows = tabs.map(function (t) { return t.parentNode; });
     var areaSheet = document.getElementById("area-sheet");
     var areaSheetBody = areaSheet && $(".area-sheet-body", areaSheet);
     var wideMQ = window.matchMedia("(min-width: 1024px)");
-    var hoverMQ = window.matchMedia("(hover: hover) and (pointer: fine)");
-    var activeArea = 0, hoverTimer = 0, wasWide = null;
-    function showArea(i, animate) {
-      var changed = i !== activeArea;
-      activeArea = i;
-      tabs.forEach(function (t, j) {
-        if (j === i) t.setAttribute("aria-current", "true"); else t.removeAttribute("aria-current");
-        t.setAttribute("aria-expanded", j === i ? "true" : "false");
-      });
-      panels.forEach(function (p, j) { if (p) { p.hidden = j !== i; p.classList.remove("is-entering"); } });
-      if (animate && changed && !reduceMotion && panels[i]) { void panels[i].offsetWidth; panels[i].classList.add("is-entering"); }
+    var openArea = -1, wasWide = null, settleTimer = 0;
+    function setArea(i) {
+      openArea = i;
+      tabs.forEach(function (t, j) { t.setAttribute("aria-expanded", j === i ? "true" : "false"); });
+      rows.forEach(function (r, j) { r.classList.toggle("is-open", j === i); });
+    }
+    // After the texts have moved, the chosen title is kept on screen.
+    function keepInView(i) {
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(function () {
+        var top = tabs[i].getBoundingClientRect().top, min = (hdr ? hdr.offsetHeight : 0) + 12;
+        if (top < min) window.scrollBy({ top: top - min - 12, behavior: reduceMotion ? "auto" : "smooth" });
+      }, reduceMotion ? 0 : 480);
     }
     function areaMode() {
       var wide = wideMQ.matches;
       if (wide === wasWide) return;
       wasWide = wide;
+      areasBox.classList.toggle("is-accordion", wide);
       if (wide) {
         tabs.forEach(function (t) { t.removeAttribute("aria-haspopup"); });
-        showArea(activeArea, false);
+        setArea(openArea);
       } else {
-        tabs.forEach(function (t) { t.removeAttribute("aria-current"); t.removeAttribute("aria-expanded"); t.setAttribute("aria-haspopup", "dialog"); });
-        panels.forEach(function (p) { if (p) { p.hidden = false; p.classList.remove("is-entering"); } });
+        tabs.forEach(function (t) { t.removeAttribute("aria-expanded"); t.setAttribute("aria-haspopup", "dialog"); });
+        rows.forEach(function (r) { r.classList.remove("is-open"); });
       }
     }
     function openAreaSheet(i) {
@@ -301,8 +305,6 @@
       var copy = panels[i].cloneNode(true);
       copy.removeAttribute("id");
       copy.removeAttribute("aria-labelledby");
-      copy.hidden = false;
-      copy.classList.remove("is-entering");
       var t = $(".area-title", copy);
       if (t) t.id = "area-sheet-t";
       areaSheetBody.innerHTML = "";
@@ -315,15 +317,11 @@
     }
     tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function () {
-        if (wideMQ.matches) showArea(i, true); else openAreaSheet(i);
+        if (!wideMQ.matches) { openAreaSheet(i); return; }
+        var closing = openArea === i;
+        setArea(closing ? -1 : i);
+        if (!closing) keepInView(i);
       });
-      tab.addEventListener("focus", function () { if (wideMQ.matches) showArea(i, true); });
-      tab.addEventListener("mouseenter", function () {
-        if (!wideMQ.matches || !hoverMQ.matches) return;
-        clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(function () { showArea(i, true); }, 120);
-      });
-      tab.addEventListener("mouseleave", function () { clearTimeout(hoverTimer); });
       tab.addEventListener("keydown", function (e) {
         var step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
         if (!step) return;
@@ -365,13 +363,14 @@
       words.forEach(function (w, i) { w.classList.toggle("on", i < n); });
     }
     // Phones (one section per screen): the words light up one after another
-    // once the section is on screen. Larger screens: they follow the scroll,
-    // from the top of the statement at 80% of the window to its end at 70%,
-    // so all words are lit when the section fills the window.
+    // once the section is on screen. Larger screens: they follow the scroll.
+    // Desktops: from the top of the statement at the bottom edge of the
+    // window to its end at 85%, so all words are lit once the section has
+    // come up under the header. Landscape phones: from 80% to 70%.
     function onScrollWords() {
       if (snapping()) return;
       var r = lede.getBoundingClientRect(), vh = window.innerHeight;
-      var p = (vh * 0.8 - r.top) / (vh * 0.1 + r.height);
+      var p = window.innerWidth >= 1024 ? (vh - r.top) / (vh * 0.15 + r.height) : (vh * 0.8 - r.top) / (vh * 0.1 + r.height);
       light(Math.round(Math.max(0, Math.min(1, p)) * words.length));
     }
     var wordsRaf = 0;

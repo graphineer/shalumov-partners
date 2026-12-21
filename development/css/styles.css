@@ -50,7 +50,22 @@
   --t-display: calc(clamp(2.75rem, 1.4rem + 5.4vw, 6.5rem) * var(--fit));
 }
 @media (min-width: 720px) { :root { --pad: 40px; } }
-@media (min-width: 1024px) { :root { --hdr: 72px; --pad: 56px; --frame-top: 44px; --frame-bottom: 36px; } }
+/* Desktops: the same six roles, larger, and a wider page. Each size grows
+   a little with the window, from 1024px up to about 2560px:
+   label 13 · small 15–16 · body 18–20 · title 26–30 · lead 36–44 · display 56–72 */
+@media (min-width: 1024px) {
+  :root {
+    --hdr: 72px; --pad: 56px;
+    --wrap: 1400px;
+    --t-label: 0.8125rem;
+    --t-small: clamp(0.9375rem, 0.82rem + 0.2vw, 1rem);
+    --t-body: clamp(1.125rem, 1rem + 0.15vw, 1.25rem);
+    --t-title: clamp(1.625rem, 1.27rem + 0.4vw, 1.875rem);
+    --t-lead-base: clamp(2.25rem, 1.6rem + 0.9vw, 2.75rem);
+    --t-display: clamp(3.5rem, 2.5rem + 1.25vw, 4.5rem);
+  }
+}
+@media (min-width: 1440px) { :root { --hdr: 80px; --pad: 64px; } }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -132,6 +147,7 @@ button { font: inherit; color: inherit; }
   transition: background 0.25s var(--ease);
 }
 .btn:hover { background: var(--red-dk); }
+@media (min-width: 1024px) { .btn { min-height: 54px; padding: 0 32px; } }
 .dark .btn { background: var(--beige); color: var(--red-dk); }
 .dark .btn:hover { background: #fff; }
 
@@ -183,7 +199,13 @@ button { font: inherit; color: inherit; }
   .lang-btn { padding: 0 8px; }
   .lang-btn .flag { display: none; }
 }
-@media (min-width: 1024px) { .brand img { height: 18px; } .hdr-in { gap: 32px; } }
+@media (min-width: 1024px) {
+  .brand img { height: 20px; }
+  .hdr-in { gap: 36px; }
+  .nav-list { gap: clamp(24px, 2.2vw, 44px); }
+  .lang-btn { height: 38px; padding: 0 12px; }
+}
+@media (min-width: 1440px) { .brand img { height: 22px; } }
 
 .nav-list { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(18px, 2.3vw, 36px); }
 .nav-list a {
@@ -356,9 +378,9 @@ button { font: inherit; color: inherit; }
   .rail-nav { display: none; }
 }
 
-/* Rechtsgebiete: an index of the six titles. Phones and tablets: a tap
-   opens the text in a sheet. From 1024px: the text of the chosen title shows in the panel
-   beside the index. */
+/* Rechtsgebiete: a list of the six titles, each text directly below its
+   title. Phones and tablets: a tap opens the text in a sheet. From 1024px
+   the list is an accordion: a click opens the text below the title. */
 .area-index { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-gold); }
 .area-index li { position: relative; border-bottom: 1px solid var(--line); }
 .area-index li::after {
@@ -381,30 +403,29 @@ button { font: inherit; color: inherit; }
 .area .num { display: block; margin-bottom: 14px; font-size: var(--t-display); font-weight: 400; line-height: 0.9; letter-spacing: -0.04em; color: var(--gold); font-variant-numeric: tabular-nums; }
 .area-title { margin-bottom: 16px; font-size: var(--t-title); font-weight: 500; line-height: 1.25; letter-spacing: -0.02em; }
 .area p { font-size: var(--t-body); line-height: 1.65; color: var(--ink-soft); }
-.area[hidden] { display: none; }
-.area + .area { margin-top: 48px; }
-.js .area-panels { display: none; }
+/* In the list the row above already shows number and title. */
+.area-index .area-in > .num, .area-index .area-in > .area-title { display: none; }
+.js .area-index .area { display: none; }
 .area-sheet .area { margin-top: 4px; }
 
 @media (min-width: 1024px) {
-  .areas { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 6vw, 104px); align-items: start; }
-  .js .area-panels { display: block; position: sticky; top: calc(var(--hdr) + 32px); }
-  .js .area + .area { margin-top: 0; }
-  .area-tab { padding: clamp(14px, 1.6vw, 22px) 0; }
-  .area-name { color: rgba(42, 31, 25, 0.42); }
-  .area-tab:hover .area-name { color: var(--espresso); }
-  .area-tab[aria-current] .area-name { color: var(--red-dk); transform: translateX(6px); }
-  .area-index li:has(.area-tab[aria-current])::after { transform: scaleX(1); }
-  .area-plus { transform: rotate(0deg); transition: opacity 0.3s, transform 0.4s var(--ease); opacity: 0; }
-  .area-plus::before { transform: translateX(0); }
-  .area-plus::after { display: none; }
-  .area-tab[aria-current] .area-plus { opacity: 1; }
-  .area .num { margin-bottom: 20px; }
-  .area-title { margin-bottom: 20px; }
-  .area p { max-width: 36em; }
-  .area.is-entering { animation: panel-in 0.6s var(--ease) both; }
+  .area-tab { padding: clamp(20px, 1.7vw, 28px) 0; }
+  .area-name { transition: color 0.3s var(--ease); }
+  .area-tab:hover .area-name, .area-index li.is-open .area-name { color: var(--red-dk); }
+  .area-index li.is-open::after { transform: scaleX(1); }
+  .area-plus { width: 18px; height: 18px; }
+  .area-plus::before, .area-plus::after { width: 18px; }
+  .area-index li.is-open .area-plus::after { transform: rotate(0deg); }
+  /* The text opens and closes by its height (0fr → 1fr); while closed it
+     is hidden from the reading order too. */
+  .js .area-index .area {
+    display: grid; grid-template-rows: 0fr; visibility: hidden;
+    transition: grid-template-rows 0.45s var(--ease), visibility 0s linear 0.45s;
+  }
+  .js .area-index li.is-open .area { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--ease), visibility 0s; }
+  .area-index .area-in { min-height: 0; overflow: hidden; }
+  .area-index .area p { max-width: 44em; margin-left: calc(2.2em + 12px); padding: 0 0 clamp(24px, 2.2vw, 34px); color: var(--ink-soft); }
 }
-@keyframes panel-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* Anwälte: portraits with the text laid over them. On phones held upright
    each portrait fills the screen; on desktops three stand in a row. */
@@ -424,24 +445,13 @@ button { font: inherit; color: inherit; }
 .sheet .person-role { color: var(--red-dk); }
 .sheet .person-note { color: var(--ink-soft); }
 
-/* From 1280px the cards are wide enough to carry the text on the photo;
-   between 1024 and 1279px it stands below the photo. */
 /* The three portraits: one below the other on narrow screens (on phones
-   held upright one per screen, see below), side by side from 720px. */
+   held upright one per screen, see below), side by side from 720px;
+   desktops: see the end of this file. */
 .team { display: grid; gap: 44px; }
 @media (min-width: 720px) {
   .team { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
   .person-photo { aspect-ratio: 3 / 4; }
-}
-@media (min-width: 1024px) { .team { gap: 24px; } }
-@media (min-width: 1280px) {
-  .person { display: block; aspect-ratio: 3 / 4.4; }
-  .person-photo { position: absolute; inset: 0; aspect-ratio: auto; }
-  .person-body {
-    position: absolute; left: 0; right: 0; bottom: 0;
-    padding: 140px 28px 26px;
-    background: linear-gradient(to top, rgba(82, 23, 41, 0.97) 0%, rgba(82, 23, 41, 0.9) calc(100% - 140px), rgba(82, 23, 41, 0) 100%);
-  }
 }
 
 /* Bewertungen: summary of the platforms, then quotes in one layout */
@@ -715,10 +725,10 @@ html.modal-open { overflow: hidden; }
 .js .rv.in { opacity: 1; transform: none; }
 
 /* =========================================================================
-   One section per screen. On every screen at least 500px tall each
-   section of the homepage is one frame: the label at the top, the content
-   below it, links and arrows at the foot. Phones and tablets held upright
-   also move one frame per swipe; desktops scroll freely.
+   One section per screen. On phones and tablets held upright each section
+   of the homepage is one frame: the label at the top, the content below
+   it, links and arrows at the foot, and each swipe moves one frame.
+   Desktops scroll freely through sections as tall as their content.
    The frames use the dynamic viewport height (100dvh): when the browser
    bar of a phone slides away the screen grows, and the frames grow with it,
    so the next section never shows at the bottom edge. The type is fitted
@@ -728,7 +738,7 @@ html.modal-open { overflow: hidden; }
   html.snap-page { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
   .snap-page .snap { scroll-snap-align: start; scroll-snap-stop: always; }
 }
-@media (min-height: 500px) {
+@media (max-width: 1023px) and (min-height: 500px) {
   .snap-page .sec {
     min-height: 100vh; min-height: 100svh; min-height: 100dvh;
     display: flex; flex-direction: column;
@@ -860,17 +870,65 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
   .person-meta, .person-note { margin-top: 8px; }
 }
 
-/* Desktops: the same frames, laid out for the width. */
-@media (min-width: 1024px) and (min-height: 500px) {
-  .snap-page .areas { align-items: stretch; }
-  .js.snap-page .area-panels { position: static; align-self: center; }
-  .snap-page #kontakt .contact-grid { margin-bottom: 44px; }
-}
-/* From 1280px the portraits fill the height of the screen that is left
-   under the label, but stay tall enough to carry their text. */
-@media (min-width: 1280px) and (min-height: 500px) {
-  .snap-page #anwaelte .team { flex: 1 0 auto; align-items: center; }
-  .snap-page .person { max-height: calc(100vh - var(--hdr) - var(--frame-top) - var(--frame-bottom) - 70px); min-height: 480px; }
+/* =========================================================================
+   Desktops (from 1024px). Same colours, typeface and order as on phones,
+   composed for the width: a centred hero, sections as tall as their
+   content, two columns where the content allows it.
+   ========================================================================= */
+@media (min-width: 1024px) {
+  .sec { padding: clamp(88px, 7vw, 152px) 0; }
+
+  /* Hero: headline and line centred, a little below the middle. */
+  .hero { align-items: center; }
+  .hero-text { display: flex; flex-direction: column; align-items: center; padding: 10vh 0 0; text-align: center; }
+  .hero-title { max-width: 12em; line-height: 1.06; letter-spacing: -0.03em; }
+  .hero-lead { max-width: 34em; margin-top: 30px; font-size: clamp(1.25rem, 1.05rem + 0.3vw, 1.375rem); line-height: 1.5; color: rgba(243, 238, 230, 0.88); }
+  .hero-lead::before { margin: 0 auto 22px; }
+  .hero-media::after {
+    background:
+      radial-gradient(ellipse 52% 38% at 50% 58%, rgba(22, 16, 13, 0.58), rgba(22, 16, 13, 0) 100%),
+      linear-gradient(to top, rgba(26, 19, 15, 0.82) 0%, rgba(26, 19, 15, 0.4) 34%, rgba(26, 19, 15, 0.28) 64%, rgba(26, 19, 15, 0.5) 100%);
+  }
+
+  /* Fokus: the languages line under the statement, over the full width. */
+  #kanzlei .langs { max-width: none; margin-top: clamp(48px, 5vw, 80px); }
+
+  /* Anwälte: three cards; each photo keeps one format, the text starts
+     on its lower edge (over the suit) and the card grows with the text,
+     so a long translation never covers a face. */
+  .team { gap: clamp(24px, 2vw, 40px); }
+  .person { display: flex; flex-direction: column; aspect-ratio: auto; background: var(--red-deep); }
+  .person-photo { aspect-ratio: 4 / 5; }
+  .person-body {
+    flex: 1 0 auto;
+    display: flex; flex-direction: column; align-items: flex-start;
+    margin-top: -150px; padding: 76px clamp(22px, 2vw, 30px) 26px;
+    background: linear-gradient(to bottom, rgba(82, 23, 41, 0) 0, rgba(82, 23, 41, 0.86) 76px, var(--red-deep) 150px);
+  }
+  .person .more-btn { margin-top: auto; padding-top: 22px; }
+
+  /* Bewertungen: the scores on the left, one quote at a time on the right. */
+  .rv-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(56px, 6vw, 120px); align-items: start; }
+  .rv-summary { grid-template-columns: repeat(2, max-content); column-gap: clamp(40px, 4vw, 72px); padding-bottom: 0; border-bottom: 0; }
+  .rail-reviews .quote { padding-top: 0; }
+  .rail-reviews .quote p { max-width: 32em; }
+  .rv-main .rail-nav { margin-top: clamp(28px, 3vw, 44px); }
+
+  /* Kontakt */
+  .contact-grid { gap: clamp(56px, 6vw, 120px); margin-bottom: 44px; }
+
+  /* Sheets (lawyers' profiles) */
+  .sheet-in { width: min(860px, 92vw); padding: 20px 64px 56px; }
+
+  /* Articles and legal pages: the title over a wider column, the text in
+     a column of comfortable reading width. */
+  .page { padding: calc(var(--hdr) + clamp(48px, 5vw, 96px)) 0 clamp(88px, 8vw, 144px); }
+  .narrow { max-width: calc(960px + 2 * var(--pad)); }
+  .post-title, .legal-page h1 { font-size: var(--t-display); line-height: 1.08; letter-spacing: -0.03em; }
+  .post-title { max-width: 15em; }
+  .legal-page h1 { margin-bottom: 40px; }
+  .post-body, .post-foot, .legal-page .narrow > :not(h1) { max-width: 760px; }
+  .post-body { margin-top: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
