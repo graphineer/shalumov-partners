@@ -210,6 +210,15 @@
     return null;
   }
   var lastTheme = "";
+  var grounds = {};
+  function groundOf(sec) {
+    var key = sec ? sec.id : "";
+    if (!grounds[key]) {
+      var m = sec && getComputedStyle(sec).backgroundColor.match(/[\d.]+/g);
+      grounds[key] = m && (m.length < 4 || +m[3] > 0) ? m.slice(0, 3).map(Number) : [243, 238, 230];
+    }
+    return grounds[key];
+  }
   // The current section in the desktop navigation: the one seen in the
   // middle of the window. Sections without a link of their own (Bewertungen,
   // Aktuelles) keep the mark where it was.
@@ -228,9 +237,15 @@
     // dark red as soon as Fokus reaches it, and the last strip of the hero
     // photo never shows behind it as a black band.
     var under = sectionAt(snapping() ? hh / 2 : hh + 1), theme = themeOf(under);
-    if (hdr) hdr.setAttribute("data-theme", theme);
-    // The browser bar: beige, dark red, or the dark of the hero photo.
-    var bar = theme === "light" ? "#F3EEE6" : under && under.id === "top" ? "#211915" : "#6E1F37";
+    // The ground of the section: paper, dark red or espresso; the header is
+    // tinted with it, the browser bar on phones takes it.
+    var ground = theme === "clear" ? [33, 25, 21] : groundOf(under);
+    if (hdr) {
+      hdr.setAttribute("data-theme", theme);
+      if (under && under.id === "top") hdr.setAttribute("data-top", ""); else hdr.removeAttribute("data-top");
+      hdr.style.setProperty("--hdr-bg", "rgba(" + ground.join(",") + "," + (theme === "light" ? 0.9 : 0.92) + ")");
+    }
+    var bar = "#" + ground.map(function (c) { return (c < 16 ? "0" : "") + c.toString(16); }).join("").toUpperCase();
     if (themeMeta && bar !== lastTheme) themeMeta.setAttribute("content", bar);
     lastTheme = bar;
     markNav(sectionAt(window.innerHeight * 0.475));
@@ -395,16 +410,14 @@
     }
     // Phones (one section per screen): the words light up one after another
     // once the section is on screen. Larger screens: they follow the scroll.
-    // Desktops: from the top of the statement at the bottom edge of the
-    // window to its end at 85%, so all words are lit once the section has
-    // come up under the header. Landscape phones: from 80% to 70%.
+    // Desktops: from the top of the statement at 92% of the window to its
+    // end at 75% (at the latest when its top reaches the header).
+    // Landscape phones: from 80% to 70%.
     function onScrollWords() {
       if (snapping()) return;
       var r = lede.getBoundingClientRect(), vh = window.innerHeight;
-      // (On desktops all are lit at the latest when the section reaches the
-      // header, where it stops while the next one comes over it.)
       var hh = hdr ? hdr.offsetHeight : 0;
-      var p = window.innerWidth >= 1024 ? (vh - r.top) / Math.max(1, Math.min(vh * 0.15 + r.height, vh - hh)) : (vh * 0.8 - r.top) / (vh * 0.1 + r.height);
+      var p = window.innerWidth >= 1024 ? (vh * 0.92 - r.top) / Math.max(1, Math.min(vh * 0.17 + r.height, vh * 0.92 - hh)) : (vh * 0.8 - r.top) / (vh * 0.1 + r.height);
       light(Math.round(Math.max(0, Math.min(1, p)) * words.length));
     }
     var wordsRaf = 0;
@@ -429,13 +442,12 @@
 
   /* ---------- Stage: the motion of the homepage ---------- */
   // Everything here is decoration: without it (reduced motion, old
-  // browsers) the page reads the same. See the "Stage" part of the CSS.
-  var stageOn = doc.classList.contains("snap-page") && !reduceMotion;
-  if (stageOn) doc.classList.add("stage");
+  // browsers) the page reads the same. "stage" is set in the <head>.
+  var stageOn = doc.classList.contains("stage");
 
   // Opening curtain (decided in the <head>): ends by itself, or at once on
   // a click, tap, key or wheel. Ended early, the hero starts right away.
-  var intro = $(".intro");
+  var intro = $(".intro"), colStart = 0;
   if (intro && doc.classList.contains("with-intro")) {
     var introTimer = setTimeout(function () { doc.classList.add("intro-done"); }, 2700);
     intro.addEventListener("animationend", function (e) {
@@ -446,6 +458,8 @@
       clearTimeout(introTimer);
       doc.classList.add("intro-done");
       doc.classList.remove("with-intro");
+      colStart = Math.min(colStart, performance.now() + 150);
+      colKick();
     };
     ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) {
       window.addEventListener(ev, skipIntro, { passive: true, once: true });
@@ -453,10 +467,26 @@
   }
 
   var hero = document.getElementById("top");
-  var heroMedia = hero && $(".hero-media", hero);
+  var heroFrame = hero && $(".hero-frame", hero);
   var heroText = hero && $(".hero-text", hero);
   var heroImg = hero && $(".hero-img", hero);
   var heroTitle = hero && $(".hero-title", hero);
+  var colWrap = hero && $(".colonnade", hero);
+  var colSlot = hero && $(".col-slot", hero);
+
+  // The headline: a long word (Ukrainian, Macedonian) must not run over the
+  // edge of a narrow screen; the headline shrinks until every word fits.
+  function fitHero() {
+    if (!heroTitle) return;
+    heroTitle.style.removeProperty("--fit-hero");
+    var box = heroTitle.clientWidth, lo = 0.6, hi = 1;
+    function fits(f) { heroTitle.style.setProperty("--fit-hero", f.toFixed(3)); return heroTitle.scrollWidth <= box + 1; }
+    if (fits(1)) { heroTitle.style.removeProperty("--fit-hero"); return; }
+    for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+    fits(lo);
+  }
+  onLayout.push(fitHero);
+  fitHero();
 
   // The headline rises word by word: each word in a mask of its own.
   if (stageOn && heroTitle) {
@@ -480,159 +510,85 @@
       });
     })(heroTitle);
     heroTitle.classList.add("split");
+    fitHero();
   }
 
-  // Desktops with a mouse: a light follows the pointer over the photo, and
-  // the photo moves a little against it. It trails the pointer softly.
-  if (stageOn && heroMedia && heroImg) {
-    var fineMQ = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
-    var light = document.createElement("div");
-    light.className = "hero-light";
-    light.setAttribute("aria-hidden", "true");
-    heroImg.parentNode.insertBefore(light, heroImg.nextSibling);
-    var rest = { x: 0.64, y: 0.34 }, aim = { x: rest.x, y: rest.y }, at = { x: rest.x, y: rest.y }, lightRaf = 0;
-    var lightStep = function () {
-      lightRaf = 0;
-      at.x += (aim.x - at.x) * 0.08;
-      at.y += (aim.y - at.y) * 0.08;
-      light.style.setProperty("--lx", at.x.toFixed(4));
-      light.style.setProperty("--ly", at.y.toFixed(4));
-      heroImg.style.translate = ((0.5 - at.x) * 30).toFixed(2) + "px " + ((0.5 - at.y) * 18).toFixed(2) + "px";
-      if (Math.abs(aim.x - at.x) + Math.abs(aim.y - at.y) > 0.0006) lightRaf = requestAnimationFrame(lightStep);
+  // Colonnade. The photo lies under the whole frame of the hero; a clip
+  // path cuts it into columns standing on the lower edge, below the beam
+  // (the gold line at the top of .col-slot): four on phones, five on
+  // tablets, six on desktops. They rise one after another once the
+  // curtain lifts. On desktops the hero is taller than the window and its
+  // frame stays in place: while the page moves through it, the columns
+  // widen until the photo fills the window, the headline goes up and
+  // fades, and the header turns light over the photo.
+  var colGeo = null, colRaf = 0, pinP = 0, riseDur = 1150, riseStep = 95;
+  var pinMQ = window.matchMedia("(min-width: 1024px)");
+  function pinning() { return stageOn && pinMQ.matches; }
+  function colMeasure() {
+    if (!heroFrame || !colSlot) return;
+    var f = heroFrame.getBoundingClientRect(), sl = colSlot.getBoundingClientRect(), W = f.width;
+    var n = W >= 1024 ? 6 : W >= 720 ? 5 : 4;
+    colGeo = {
+      W: W, H: heroFrame.offsetHeight, n: n,
+      g: W >= 1024 ? Math.max(12, Math.round(W * 0.009)) : W >= 720 ? 12 : 8,
+      top: sl.top - f.top + (W >= 1024 ? Math.max(14, W * 0.01) : 10),
+      left: sl.left - f.left, right: sl.right - f.left
     };
-    var aimAt = function (x, y) { aim.x = x; aim.y = y; if (!lightRaf) lightRaf = requestAnimationFrame(lightStep); };
-    hero.addEventListener("pointermove", function (e) {
-      if (!fineMQ.matches || e.pointerType !== "mouse") return;
-      var r = hero.getBoundingClientRect();
-      aimAt((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-    });
-    hero.addEventListener("pointerleave", function () { aimAt(rest.x, rest.y); });
-    fineMQ.addEventListener("change", function (e) { if (!e.matches) heroImg.style.translate = ""; });
+  }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+  function riseOf(i, now) {
+    if (!stageOn) return 1;
+    return easeOut(Math.max(0, Math.min(1, (now - colStart - i * riseStep) / riseDur)));
+  }
+  function colPaint() {
+    colRaf = 0;
+    if (!colGeo || !colWrap) return;
+    var G = colGeo, now = performance.now(), p = pinP;
+    var L = G.left * (1 - p), R = G.right + (G.W - G.right) * p, T = G.top * (1 - p), g = G.g * (1 - p);
+    var w = (R - L - (G.n - 1) * g) / G.n, d = "", rising = false;
+    for (var i = 0; i < G.n; i++) {
+      var r = riseOf(i, now);
+      if (r < 1) rising = true;
+      if (r <= 0) continue;
+      var x0 = L + i * (w + g), y0 = G.H - (G.H - T) * r;
+      d += "M" + x0.toFixed(1) + " " + y0.toFixed(1) + "H" + (x0 + w).toFixed(1) + "V" + (G.H + 1) + "H" + x0.toFixed(1) + "Z";
+    }
+    colWrap.style.clipPath = p > 0.985 && !rising ? "none" : d ? "path('" + d + "')" : "inset(100% 0 0 0)";
+    // The photo is centred in the columns, and comes to its place in the
+    // whole frame as they close.
+    if (heroImg) heroImg.style.translate = "0 " + ((G.top / 2) * (1 - p)).toFixed(1) + "px";
+    colWrap.style.setProperty("--col-dark", p > 0.5 ? ((p - 0.5) * 2).toFixed(3) : "0");
+    if (colSlot) colSlot.style.opacity = p ? Math.max(0, 1 - p * 4).toFixed(3) : "";
+    if (heroText) {
+      heroText.style.translate = p ? "0 " + (-p * 14).toFixed(2) + "vh" : "";
+      heroText.style.opacity = p ? Math.max(0, 1 - p * 1.9).toFixed(3) : "";
+    }
+    var th = p > 0.62 ? "clear" : "light";
+    if (hero.getAttribute("data-theme") !== th) { hero.setAttribute("data-theme", th); paint(); }
+    if (rising) colRaf = requestAnimationFrame(colPaint);
+  }
+  function colKick() { if (!colRaf) colRaf = requestAnimationFrame(colPaint); }
+  function colScroll() {
+    var p = 0;
+    if (pinning() && hero) {
+      var span = hero.offsetHeight - window.innerHeight;
+      p = span > 0 ? Math.max(0, Math.min(1, window.scrollY / span)) : 0;
+    }
+    if (p !== pinP) { pinP = p; colKick(); }
+  }
+  if (colWrap && heroFrame) {
+    colWrap.classList.add("col-live");
+    colStart = performance.now() + (doc.classList.contains("with-intro") ? 1650 : 250);
+    colMeasure();
+    colScroll();
+    colPaint();
+    onLayout.push(function () { colMeasure(); colScroll(); colKick(); });
+    window.addEventListener("scroll", colScroll, { passive: true });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { colMeasure(); colKick(); });
   }
 
-  // Fokus on desktops: the languages as a moving band (see the CSS). Two
-  // copies side by side, so it runs on without a gap.
-  var band = null, bandIn = null, bandW = 0;
-  var langsBox = $("#kanzlei .langs"), langNames = langsBox && $$(".lang-names li", langsBox);
-  if (stageOn && langNames && langNames.length) {
-    band = document.createElement("div");
-    band.className = "lang-band";
-    band.setAttribute("aria-hidden", "true");
-    bandIn = document.createElement("div");
-    bandIn.className = "lang-band-in";
-    var pageLang = (doc.getAttribute("lang") || "").toLowerCase();
-    for (var copy = 0; copy < 2; copy++) {
-      langNames.forEach(function (li) {
-        var name = document.createElement("span");
-        var full = $(".ln-full", li);
-        name.textContent = (full || li).textContent.trim();
-        if ((li.getAttribute("lang") || "").toLowerCase() === pageLang) name.className = "cur";
-        bandIn.appendChild(name);
-        bandIn.appendChild(document.createElement("i"));
-      });
-    }
-    band.appendChild(bandIn);
-    var langsLabel = $(".label-sm", langsBox);
-    langsBox.insertBefore(band, langsLabel ? langsLabel.nextSibling : langsBox.firstChild);
-    langsBox.classList.add("has-band");
-  }
-  function moveBand() {
-    if (!bandIn || !band.offsetParent) return;
-    if (!bandW) bandW = bandIn.scrollWidth / 2;
-    var x = bandW ? (window.scrollY * 0.45) % bandW : 0;
-    bandIn.style.transform = "translate3d(" + (-x).toFixed(1) + "px,0,0)";
-  }
-
-  // Scenes. Desktops: every section stays in place once its end is on
-  // screen (sticky, "top" set here from its height) and the next slides
-  // over it. Phones held upright: the page moves one frame per swipe as
-  // before. In both, the scene being left darkens, and the hero dives: the
-  // photo grows, the headline goes up and fades, the hero turns dark red.
-  var stackMQ = window.matchMedia("(min-width: 1024px)");
-  var portraitMQ = window.matchMedia("(max-width: 719px) and (min-height: 500px)");
-  var sections = $$("main > section");
-  var frames = [], veils = [], allVeils = [];
-  function stacking() { return stageOn && stackMQ.matches; }
-  function veilOf(el) {
-    if (!el.__veil) {
-      var v = document.createElement("div");
-      v.className = "veil" + (el === hero ? " veil-red" : el.getAttribute("data-theme") === "light" ? " veil-light" : "");
-      v.setAttribute("aria-hidden", "true");
-      el.appendChild(v);
-      el.__veil = v;
-      allVeils.push(v);
-    }
-    return el.__veil;
-  }
-  // Where each section stops: once its end is on screen (top 0 for one
-  // shorter than the window). Only where at least a window's height of the
-  // page follows it, so at the end of the page nothing half covered is left.
-  function placeStops() {
-    var on = stacking(), vh = window.innerHeight, rest = 0;
-    for (var i = sections.length - 1; i >= 0; i--) {
-      var h = sections[i].offsetHeight;
-      sections[i].style.top = on ? (rest >= vh ? Math.min(0, vh - h) + "px" : "auto") : "";
-      rest += h;
-    }
-  }
-  function setStage() {
-    if (!stageOn) return;
-    var on = stacking();
-    doc.classList.toggle("stack", on);
-    placeStops();
-    frames = [];
-    if (on || snapping()) {
-      sections.forEach(function (s) {
-        if (s.id === "anwaelte" && !on && portraitMQ.matches) $$(".person", s).forEach(function (p) { frames.push(p); });
-        else frames.push(s);
-      });
-    }
-    allVeils.forEach(function (v) { v.style.opacity = "0"; });
-    bandW = 0;
-    veils = frames.slice(0, -1).map(veilOf);
-    stageFrame();
-  }
-  function stageFrame() {
-    stageRaf = 0;
-    if (!stageOn) return;
-    var vh = window.innerHeight, on = stacking();
-    moveBand();
-    if (hero && heroMedia && heroText) {
-      var p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, hero.offsetHeight)));
-      heroMedia.style.transform = p ? "translate3d(0," + (on ? 0 : p * 32).toFixed(2) + "%,0) scale(" + (1 + p * 0.16).toFixed(4) + ")" : "";
-      heroText.style.transform = p ? "translate3d(0," + (-p * (on ? 16 : 8)).toFixed(2) + "vh,0)" : "";
-      heroText.style.opacity = p ? Math.max(0, 1 - p * 1.5).toFixed(3) : "";
-    }
-    for (var i = 0; i < veils.length; i++) {
-      var r = frames[i].getBoundingClientRect(), seen = Math.max(1, Math.min(vh, r.height));
-      // Desktops: how much of it the next scene covers. Phones: how far it
-      // has moved out of the screen.
-      var v = on ? (r.bottom - frames[i + 1].getBoundingClientRect().top) / seen : -r.top / seen;
-      v = Math.max(0, Math.min(1, v));
-      var o = Math.pow(v, 0.8) * (frames[i] === hero ? 0.9 : veils[i].classList.contains("veil-light") ? 0.42 : 0.6);
-      veils[i].style.opacity = o > 0.004 ? o.toFixed(3) : "0";
-    }
-  }
-  var stageRaf = 0;
+  // Portraits and the lettering in the footer come in once on screen.
   if (stageOn) {
-    window.addEventListener("scroll", function () { if (!stageRaf) stageRaf = requestAnimationFrame(stageFrame); }, { passive: true });
-    onLayout.push(setStage);
-    // A section that changes its height (a practice area opening) stops at
-    // a new place.
-    if ("ResizeObserver" in window) {
-      var roRaf = 0;
-      var ro = new ResizeObserver(function () {
-        if (roRaf || !stacking()) return;
-        roRaf = requestAnimationFrame(function () {
-          roRaf = 0;
-          placeStops();
-          stageFrame();
-        });
-      });
-      sections.forEach(function (s) { ro.observe(s); });
-    }
-    setStage();
-    // Portraits and the lettering in the footer come in once on screen.
     if ("IntersectionObserver" in window) {
       var once = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); once.unobserve(en.target); } });

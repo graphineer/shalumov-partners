@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Риски уголовной ответственности при банкротстве | Shalumov &amp; Partner</title>
     <meta name="description" content="Несостоятельность — деликатная тема, к которой директорам юридического лица или хозяйственного общества (в частности, UG, GmbH, GmbH &amp; Co. KG, AG и т. д.) не стоит относиться легкомысленно. Кто реагирует слишком поздно или не реагирует вовсе, рискует не только экономическим крахом, но и личной ответственностью, а также уголовными последствиями." />
-    <meta name="theme-color" content="#211915" id="theme-color" />
+    <meta name="theme-color" content="#F3EEE6" id="theme-color" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="canonical" id="canonical-link" href="https://shalumov-partner.de/ru/aktuelles/strafbarkeitsrisiken-insolvenz/" />
     <link rel="alternate" hreflang="de" href="https://shalumov-partner.de/aktuelles/strafbarkeitsrisiken-insolvenz/" />
@@ -30,16 +30,20 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/development/assets/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/development/site.webmanifest?v=3" />
     <link rel="preload" href="/development/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/development/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/development/css/styles.css?v=19" />
+    <link rel="stylesheet" href="/development/css/fonts.css?v=5" />
+    <link rel="stylesheet" href="/development/css/styles.css?v=20" />
     <script>
-      /* The opening curtain: on the homepage, once per visit, not when the page
-         opens at a section (#...), not for reduced motion or automated browsers. */
+      /* Motion on the homepage ("stage") is decided before the first paint, as
+         the height of the hero depends on it. The opening curtain: once per
+         visit, not when the page opens at a section (#...), not for reduced
+         motion or automated browsers. */
       (function (d) {
         d.classList.add("js");
         try {
+          var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (d.classList.contains("snap-page") && !still) d.classList.add("stage");
           if (d.classList.contains("snap-page") && !location.hash && !navigator.webdriver &&
-              !matchMedia("(prefers-reduced-motion: reduce)").matches && !sessionStorage.getItem("sp-intro")) {
+              !still && !sessionStorage.getItem("sp-intro")) {
             sessionStorage.setItem("sp-intro", "1");
             d.classList.add("with-intro");
           }
@@ -184,7 +188,7 @@
         <!-- FOOTER:END -->
 
     <!-- SCRIPTS:START -->
-    <script src="/development/js/main.js?v=14" defer></script>
+    <script src="/development/js/main.js?v=15" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>

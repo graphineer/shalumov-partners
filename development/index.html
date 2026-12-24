@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title data-i18n-title="meta.title">Shalumov &amp; Partner — Rechtsanwälte München | Strafrecht &amp; Wirtschaftsrecht</title>
     <meta name="description" data-i18n-meta="meta.description" content="Rechtsanwaltskanzlei Shalumov & Partner in München. Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht — entschlossene Verteidigung und wirtschaftlich durchdachte Beratung, bundesweit." />
-    <meta name="theme-color" content="#211915" id="theme-color" />
+    <meta name="theme-color" content="#F3EEE6" id="theme-color" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="canonical" id="canonical-link" href="https://shalumov-partner.de/" />
     <link rel="alternate" hreflang="de" href="https://shalumov-partner.de/" />
@@ -30,16 +30,20 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/development/assets/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/development/site.webmanifest?v=3" />
     <link rel="preload" href="/development/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/development/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/development/css/styles.css?v=19" />
+    <link rel="stylesheet" href="/development/css/fonts.css?v=5" />
+    <link rel="stylesheet" href="/development/css/styles.css?v=20" />
     <script>
-      /* The opening curtain: on the homepage, once per visit, not when the page
-         opens at a section (#...), not for reduced motion or automated browsers. */
+      /* Motion on the homepage ("stage") is decided before the first paint, as
+         the height of the hero depends on it. The opening curtain: once per
+         visit, not when the page opens at a section (#...), not for reduced
+         motion or automated browsers. */
       (function (d) {
         d.classList.add("js");
         try {
+          var still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (d.classList.contains("snap-page") && !still) d.classList.add("stage");
           if (d.classList.contains("snap-page") && !location.hash && !navigator.webdriver &&
-              !matchMedia("(prefers-reduced-motion: reduce)").matches && !sessionStorage.getItem("sp-intro")) {
+              !still && !sessionStorage.getItem("sp-intro")) {
             sessionStorage.setItem("sp-intro", "1");
             d.classList.add("with-intro");
           }
@@ -120,22 +124,26 @@
     <!-- HEADER:END -->
 
     <main id="main">
-      <!-- 1 — First screen: the image, the claim, nothing else. -->
-      <section class="hero snap" id="top" data-theme="clear">
-        <div class="hero-media" aria-hidden="true">
-          <img class="hero-img" src="/development/assets/court-building-2070.webp" srcset="/development/assets/court-building-1280.webp 1280w, /development/assets/court-building-2070.webp 2070w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
+      <!-- 1 — First screen: the claim over a colonnade. The photo of the court
+           stands in vertical columns (main.js cuts them, see "Colonnade");
+           on desktops they close into the whole photo while scrolling. -->
+      <section class="hero snap" id="top" data-theme="light">
+        <div class="hero-frame">
+          <div class="colonnade" aria-hidden="true">
+            <img class="hero-img" src="/development/assets/court-building-2070.webp" srcset="/development/assets/court-building-1280.webp 1280w, /development/assets/court-building-2070.webp 2070w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
+          </div>
+          <div class="wrap hero-text">
+            <h1 class="hero-title" data-i18n-html="hero.title">Ihr Recht verdient vollen Einsatz</h1>
+            <p class="hero-lead" data-i18n="hero.lead">Individuelle Rechtsberatung im Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht</p>
+          </div>
+          <div class="col-slot" aria-hidden="true"></div>
         </div>
-        <div class="wrap hero-text">
-          <h1 class="hero-title" data-i18n-html="hero.title">Ihr Recht verdient vollen Einsatz</h1>
-          <p class="hero-lead" data-i18n="hero.lead">Individuelle Rechtsberatung im Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht</p>
-        </div>
-        <a class="hero-cue" href="#kanzlei" aria-label="Scrollen" data-i18n-attr="aria-label:hero.scroll"><span></span></a>
       </section>
 
       <!-- 2 — Fokus + languages -->
       <section class="sec snap dark" id="kanzlei" data-theme="dark">
         <div class="wrap">
-          <h2 class="label rv" data-i18n="fokus.eyebrow">Fokus</h2>
+          <h2 class="label rv" data-n="1" data-i18n="fokus.eyebrow">Fokus</h2>
           <div class="lede rv" data-words>
             <p data-i18n="fokus.lead">Wir sind eine wirtschaftsnahe Rechtsanwaltskanzlei im Herzen Münchens mit Schwerpunkt im Strafrecht, Wirtschaftsstrafrecht und Wirtschaftsrecht.</p>
             <p data-i18n="fokus.lead2">Mit einem Netzwerk erfahrener Rechtsanwälte beraten und vertreten wir Mandanten bundesweit mit hohem fachlichem Anspruch und kämpferischem Einsatz.</p>
@@ -159,7 +167,7 @@
            in a sheet; from 1024px it shows in the panel beside the index. -->
       <section class="sec snap" id="rechtsgebiete" data-theme="light">
         <div class="wrap">
-          <h2 class="label rv" data-i18n="services.eyebrow">Rechtsgebiete</h2>
+          <h2 class="label rv" data-n="2" data-i18n="services.eyebrow">Rechtsgebiete</h2>
           <div class="areas rv" data-areas>
           <ol class="area-index">
             <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">Allgemeines Strafrecht</span><span class="area-plus" aria-hidden="true"></span></button>
@@ -231,12 +239,12 @@
            "Rechtsanwalt" or "Partner" for him; "Of Counsel" only together with
            "für ukrainisches Recht"; the registration notice stays visible right
            under his name; his profile links to his Impressum block. -->
-      <section class="sec snap dark" id="anwaelte" data-theme="dark" data-theme-snap="clear">
+      <section class="sec snap dark ink" id="anwaelte" data-theme="dark" data-theme-snap="clear">
         <div class="wrap">
-          <h2 class="label rv" data-i18n="nav.lawyers">Anwälte</h2>
+          <h2 class="label rv" data-n="3" data-i18n="nav.lawyers">Anwälte</h2>
           <div class="team rv">
             <article class="person" id="daniil-shalumov">
-              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/development/assets/team-shalumov-phone.webp" width="960" height="1680" /><img src="/development/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
+              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/development/assets/team-shalumov-phone.webp?v=2" width="960" height="1680" /><img src="/development/assets/team-shalumov.webp?v=2" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
               <div class="person-body">
                 <h3 class="person-name" data-i18n="lawyers.shalumov.name">RA Daniil Shalumov</h3>
                 <p class="person-role" data-i18n="lawyers.shalumov.position">Partner</p>
@@ -335,7 +343,7 @@
            Rendered at build time from content/reviews.json (see README). -->
       <section class="sec snap dark" id="bewertungen" data-theme="dark">
         <div class="wrap">
-          <h2 class="label rv" data-i18n="reviews.eyebrow">Bewertungen</h2>
+          <h2 class="label rv" data-n="4" data-i18n="reviews.eyebrow">Bewertungen</h2>
           <div class="rv-grid rv">
           <!-- REVIEWS_SUM:START --><div class="rv-summary"><div class="rv-platform"><p class="pf-name">Google</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 von 5 Sternen">★★★★★</span></p><a class="pf-count" href="https://www.google.com/maps/search/?api=1&amp;query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&amp;query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" target="_blank" rel="noopener noreferrer nofollow">12 Bewertungen <span aria-hidden="true">↗</span></a></div><div class="rv-platform"><p class="pf-name">anwalt.de</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 von 5 Sternen">★★★★★</span></p><a class="pf-count" href="https://www.anwalt.de/shalumov--partner/bewertungen" target="_blank" rel="noopener noreferrer nofollow">23 Bewertungen <span aria-hidden="true">↗</span></a></div></div><!-- REVIEWS_SUM:END -->
           <div class="rv-main">
@@ -362,7 +370,7 @@
       <!-- 6 — Aktuelles: the three latest articles, rendered at build time. -->
       <section class="sec snap" id="aktuelles" data-theme="light">
         <div class="wrap">
-          <h2 class="label rv" data-i18n="news.eyebrow">Aktuelles</h2>
+          <h2 class="label rv" data-n="5" data-i18n="news.eyebrow">Aktuelles</h2>
           <ol class="news-list rv">
             <!-- NEWS:START -->
             <li class="news-item news-lead"><a href="/development/aktuelles/strafbarkeitsrisiken-insolvenz/"><span class="news-meta">10. Juli 2025 · Wirtschaftsrecht</span><span class="news-title">Strafbarkeitsrisiken im Insolvenzfall</span><span class="news-excerpt">Die Insolvenz ist ein sensibles Thema, das Geschäftsführer einer juristischen Person bzw. Kapitalgesellschaft (insbesondere UG, GmbH, GmbH &amp; Co. KG, AG etc.) nicht auf die leichte Schulter nehmen sollten. Wer zu spät oder gar nicht reagiert, riskiert nicht nur das wirtschaftliche Aus, sondern auch die persönliche Haftung sowie strafrechtliche Konsequenzen.</span><span class="news-arrow" aria-hidden="true"></span></a></li>
@@ -375,22 +383,22 @@
       </section>
 
       <!-- 7 — Kontakt + footer share the last screen. -->
-      <section class="sec snap dark" id="kontakt" data-theme="dark">
+      <section class="sec snap dark ink" id="kontakt" data-theme="dark">
         <div class="wrap contact">
-          <h2 class="label rv" data-i18n="contact.eyebrow">Kontakt</h2>
+          <h2 class="label rv" data-n="6" data-i18n="contact.eyebrow">Kontakt</h2>
+          <div class="contact-main rv">
+            <p class="contact-k" data-i18n="contact.reach">Direkt erreichbar</p>
+            <a class="tel-big" href="tel:+498997363336">+49 (0) 89 97363336</a>
+            <p class="contact-more"><a href="tel:+491791400786">+49 (0) 179 1400786</a><a class="mail-big" href="mailto:kanzlei@shalumov-partner.de">kanzlei@shalumov-partner.de</a></p>
+          </div>
           <div class="contact-grid rv">
             <div class="contact-col">
               <p class="contact-k" data-i18n="contact.office">Kanzlei</p>
               <p class="contact-name">Shalumov &amp; Partner<br />Rechtsanwälte PartG</p>
               <p>Görresstraße 24<br />80798 München<br /><span data-i18n="contact.country">Deutschland</span></p>
             </div>
-            <div class="contact-col">
-              <p class="contact-k" data-i18n="contact.reach">Direkt erreichbar</p>
-              <p><a href="tel:+498997363336">+49 (0) 89 97363336</a><br /><a href="tel:+491791400786">+49 (0) 179 1400786</a></p>
-              <p><a href="mailto:kanzlei@shalumov-partner.de">kanzlei@shalumov-partner.de</a></p>
-            </div>
+            <a class="btn" href="mailto:kanzlei@shalumov-partner.de" data-i18n="contact.cta">Termin vereinbaren</a>
           </div>
-          <a class="btn rv" href="mailto:kanzlei@shalumov-partner.de" data-i18n="contact.cta">Termin vereinbaren</a>
         </div>
 
         <!-- FOOTER:START -->
@@ -453,7 +461,7 @@
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/development/js/main.js?v=14" defer></script>
+    <script src="/development/js/main.js?v=15" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>
