@@ -722,6 +722,9 @@ html.modal-open { overflow: hidden; }
 /* ---------- Reveal on scroll ---------- */
 .js .rv { opacity: 0; transform: translateY(18px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease-out); }
 .js .rv.in { opacity: 1; transform: none; }
+/* The lawyers are swipe stops on phones: their block only fades in, so a
+   swipe never lands on a position that is still moving. */
+.js .team.rv { transform: none; }
 
 /* =========================================================================
    One section per screen. On phones and tablets held upright each section
