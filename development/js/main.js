@@ -105,8 +105,8 @@
   var frameMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
   function snapping() { return doc.classList.contains("snap-page") && !!snapMQ && snapMQ.matches; }
   function framed() { return doc.classList.contains("snap-page") && !!frameMQ && frameMQ.matches; }
-  // Fokus is fitted on its own afterwards: its statement is the only text of
-  // that size on the page, and the Russian and Ukrainian texts are longer.
+  // Fokus is fitted on its own afterwards: the Russian and Ukrainian lines
+  // on the firm are longer, and its columns take whatever height is left.
   var FIT_IDS = ["rechtsgebiete", "bewertungen", "aktuelles", "kontakt"], FIT_MIN = 0.8, LEAD_MIN = 0.72;
   var probe = null;
   function screenHeight() {
@@ -127,7 +127,7 @@
   function fitSections() {
     var fokus = document.getElementById("kanzlei");
     doc.style.removeProperty("--fit");
-    if (fokus) fokus.style.removeProperty("--fit-lead");
+    if (fokus) { fokus.style.removeProperty("--fit-lead"); fokus.classList.remove("lean"); }
     if (!framed()) return;
     var h = screenHeight();
     // On phones and tablets the footer follows Kontakt below the screen, so
@@ -145,10 +145,16 @@
     var f = search(fits, FIT_MIN, 1);
     if (f === 1) doc.style.removeProperty("--fit");
     if (fokus) {
-      var g = search(function (x) {
-        fokus.style.setProperty("--fit-lead", x.toFixed(3));
-        return fokus.offsetHeight <= h + 1;
-      }, Math.min(LEAD_MIN, f), f);
+      var fitFokus = function () {
+        return search(function (x) {
+          fokus.style.setProperty("--fit-lead", x.toFixed(3));
+          return fokus.offsetHeight <= h + 1;
+        }, Math.min(LEAD_MIN, f), f);
+      };
+      // Where Fokus would fit only with clearly smaller type, it leaves out
+      // the note under the languages instead (class "lean").
+      var g = fitFokus();
+      if (g < f * 0.9) { fokus.classList.add("lean"); g = fitFokus(); }
       if (g === f) fokus.style.removeProperty("--fit-lead");
     }
     doc.classList.remove("fit-measure");
@@ -378,67 +384,6 @@
     onLayout.push(areaMode);
     areaMode();
   }
-
-  /* ---------- Fokus: the statement lights up word by word ---------- */
-  $$(".lede[data-words]").forEach(function (lede) {
-    if (reduceMotion) return;
-    var words = [];
-    (function split(node) {
-      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
-        if (n.nodeType === 1) { split(n); return; }
-        if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
-        var frag = document.createDocumentFragment();
-        n.nodeValue.split(/(\s+)/).forEach(function (part) {
-          if (!part) return;
-          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-          var w = document.createElement("span");
-          w.className = "w";
-          w.textContent = part;
-          frag.appendChild(w);
-          words.push(w);
-        });
-        n.parentNode.replaceChild(frag, n);
-      });
-    })(lede);
-    if (!words.length) return;
-    lede.classList.add("has-words");
-    var lit = -1;
-    function light(n) {
-      if (n === lit) return;
-      lit = n;
-      words.forEach(function (w, i) { w.classList.toggle("on", i < n); });
-    }
-    // Phones (one section per screen): the words light up one after another
-    // once the section is on screen. Larger screens: they follow the scroll.
-    // Desktops: from the top of the statement at 92% of the window to its
-    // end at 75% (at the latest when its top reaches the header).
-    // Landscape phones: from 80% to 70%.
-    function onScrollWords() {
-      if (snapping()) return;
-      var r = lede.getBoundingClientRect(), vh = window.innerHeight;
-      var hh = hdr ? hdr.offsetHeight : 0;
-      var p = window.innerWidth >= 1024 ? (vh * 0.92 - r.top) / Math.max(1, Math.min(vh * 0.17 + r.height, vh * 0.92 - hh)) : (vh * 0.8 - r.top) / (vh * 0.1 + r.height);
-      light(Math.round(Math.max(0, Math.min(1, p)) * words.length));
-    }
-    var wordsRaf = 0;
-    window.addEventListener("scroll", function () {
-      if (!wordsRaf) wordsRaf = requestAnimationFrame(function () { wordsRaf = 0; onScrollWords(); });
-    }, { passive: true });
-    if ("IntersectionObserver" in window) {
-      var step = Math.min(55, 1500 / words.length);
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting || !snapping()) return;
-          words.forEach(function (w, i) { w.style.transitionDelay = Math.round(250 + i * step) + "ms"; });
-          light(words.length);
-          setTimeout(function () { words.forEach(function (w) { w.style.transitionDelay = ""; }); }, 250 + words.length * step + 700);
-        });
-      }, { threshold: 0.35 }).observe(lede);
-    }
-    onLayout.push(function () { if (snapping()) { if (lit > 0) light(words.length); } else onScrollWords(); });
-    onScrollWords();
-  });
-
 
   /* ---------- Stage: the motion of the homepage ---------- */
   // Everything here is decoration: without it (reduced motion, old
