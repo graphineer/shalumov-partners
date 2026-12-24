@@ -107,7 +107,9 @@
   function framed() { return doc.classList.contains("snap-page") && !!frameMQ && frameMQ.matches; }
   // Fokus is fitted on its own afterwards: the Russian and Ukrainian lines
   // on the firm are longer, and its columns take whatever height is left.
-  var FIT_IDS = ["rechtsgebiete", "bewertungen", "aktuelles", "kontakt"], FIT_MIN = 0.8, LEAD_MIN = 0.72;
+  // Bewertungen too: its medals and quotes grow smaller where room is short
+  // (--fit-rv), down to MEDAL_MIN; the rest of the page keeps its sizes.
+  var FIT_IDS = ["rechtsgebiete", "aktuelles", "kontakt"], FIT_MIN = 0.8, LEAD_MIN = 0.72, MEDAL_MIN = 0.72;
   var probe = null;
   function screenHeight() {
     if (!probe) {
@@ -125,8 +127,9 @@
     return lo;
   }
   function fitSections() {
-    var fokus = document.getElementById("kanzlei");
+    var fokus = document.getElementById("kanzlei"), reviews = document.getElementById("bewertungen");
     doc.style.removeProperty("--fit");
+    if (reviews) reviews.style.removeProperty("--fit-rv");
     if (fokus) { fokus.style.removeProperty("--fit-lead"); fokus.classList.remove("lean"); }
     if (!framed()) return;
     var h = screenHeight();
@@ -156,6 +159,13 @@
       var g = fitFokus();
       if (g < f * 0.9) { fokus.classList.add("lean"); g = fitFokus(); }
       if (g === f) fokus.style.removeProperty("--fit-lead");
+    }
+    if (reviews) {
+      var m = search(function (x) {
+        reviews.style.setProperty("--fit-rv", x.toFixed(3));
+        return reviews.offsetHeight <= h + 1;
+      }, MEDAL_MIN, Math.max(f, 1));
+      if (m >= 1) reviews.style.removeProperty("--fit-rv");
     }
     doc.classList.remove("fit-measure");
   }
