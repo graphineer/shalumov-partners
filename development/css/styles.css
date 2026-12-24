@@ -1122,6 +1122,7 @@ html.with-intro .hw > span { animation-delay: calc(1.85s + var(--i) * 80ms); }
    the opacity); the hero turns dark red, like the Fokus that follows. */
 .veil { position: absolute; inset: 0; z-index: 20; pointer-events: none; opacity: 0; background: #140C0A; }
 .veil-red { background: var(--red-deep); }
+.veil-light { background: var(--espresso); }
 
 /* Desktops: the sections are scenes laid on top of each other. Each one
    stays where it is once its end has come into view (main.js sets "top"),

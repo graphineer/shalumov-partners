@@ -556,7 +556,7 @@
   function veilOf(el) {
     if (!el.__veil) {
       var v = document.createElement("div");
-      v.className = "veil" + (el === hero ? " veil-red" : "");
+      v.className = "veil" + (el === hero ? " veil-red" : el.getAttribute("data-theme") === "light" ? " veil-light" : "");
       v.setAttribute("aria-hidden", "true");
       el.appendChild(v);
       el.__veil = v;
@@ -564,11 +564,22 @@
     }
     return el.__veil;
   }
+  // Where each section stops: once its end is on screen (top 0 for one
+  // shorter than the window). Only where at least a window's height of the
+  // page follows it, so at the end of the page nothing half covered is left.
+  function placeStops() {
+    var on = stacking(), vh = window.innerHeight, rest = 0;
+    for (var i = sections.length - 1; i >= 0; i--) {
+      var h = sections[i].offsetHeight;
+      sections[i].style.top = on ? (rest >= vh ? Math.min(0, vh - h) + "px" : "auto") : "";
+      rest += h;
+    }
+  }
   function setStage() {
     if (!stageOn) return;
-    var on = stacking(), vh = window.innerHeight;
+    var on = stacking();
     doc.classList.toggle("stack", on);
-    sections.forEach(function (s) { s.style.top = on ? Math.min(0, vh - s.offsetHeight) + "px" : ""; });
+    placeStops();
     frames = [];
     if (on || snapping()) {
       sections.forEach(function (s) {
@@ -598,7 +609,7 @@
       // has moved out of the screen.
       var v = on ? (r.bottom - frames[i + 1].getBoundingClientRect().top) / seen : -r.top / seen;
       v = Math.max(0, Math.min(1, v));
-      var o = Math.pow(v, 0.8) * (frames[i] === hero ? 0.9 : 0.6);
+      var o = Math.pow(v, 0.8) * (frames[i] === hero ? 0.9 : veils[i].classList.contains("veil-light") ? 0.42 : 0.6);
       veils[i].style.opacity = o > 0.004 ? o.toFixed(3) : "0";
     }
   }
@@ -614,8 +625,7 @@
         if (roRaf || !stacking()) return;
         roRaf = requestAnimationFrame(function () {
           roRaf = 0;
-          var vh = window.innerHeight;
-          sections.forEach(function (s) { s.style.top = Math.min(0, vh - s.offsetHeight) + "px"; });
+          placeStops();
           stageFrame();
         });
       });
