@@ -602,6 +602,14 @@ a.pf-count:hover { color: var(--paper); text-decoration-color: currentColor; }
 .quote footer { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 16px; font-size: var(--t-small); color: rgba(243, 238, 230, 0.68); }
 .quote-author { font-weight: 600; color: var(--paper); }
 .quote-src::before { content: "·"; margin-right: 10px; color: var(--gold); }
+/* Phones: stars and name on one row, the source below without the dot,
+   so the line never breaks at a random place. */
+@media (max-width: 719px) {
+  .quote footer { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; row-gap: 2px; }
+  .quote footer::before { grid-row: 1; margin-right: 0; }
+  .quote-src { grid-column: 2; }
+  .quote-src::before { content: none; }
+}
 
 /* ---------- Aktuelles ---------- */
 .news-list { margin: 0 0 26px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
