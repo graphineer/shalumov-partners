@@ -461,6 +461,9 @@ button { font: inherit; color: inherit; }
     display: block; max-width: 62em; margin-top: clamp(18px, 2vw, 2rem);
     font-size: var(--t-small); line-height: 1.55; color: rgba(243, 238, 230, 0.66);
   }
+  /* The star ties the note to his name. */
+  #andrii-krasovytskyi .person-name::after { content: "*"; content: "*" / ""; margin-left: 0.06em; color: var(--gold); }
+  .team-note::before { content: "* "; content: "* " / ""; color: var(--gold); }
 }
 /* Sheets are beige; the roles and notes in them keep the dark colours. */
 .sheet .person-role { color: var(--red-dk); }
