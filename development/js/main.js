@@ -211,7 +211,10 @@
   function paint() {
     if (!themed.length) return;
     var hh = hdr ? hdr.offsetHeight : 0;
-    var under = sectionAt(hh / 2), theme = themeOf(under);
+    // Desktops: the colour of the section just below the header, so it turns
+    // dark red as soon as Fokus reaches it, and the last strip of the hero
+    // photo never shows behind it as a black band.
+    var under = sectionAt(snapping() ? hh / 2 : hh + 1), theme = themeOf(under);
     if (hdr) hdr.setAttribute("data-theme", theme);
     // The browser bar: beige, dark red, or the dark of the hero photo.
     var bar = theme === "light" ? "#F3EEE6" : under && under.id === "top" ? "#211915" : "#6E1F37";
@@ -279,13 +282,27 @@
       tabs.forEach(function (t, j) { t.setAttribute("aria-expanded", j === i ? "true" : "false"); });
       rows.forEach(function (r, j) { r.classList.toggle("is-open", j === i); });
     }
-    // After the texts have moved, the chosen title is kept on screen.
-    function keepInView(i) {
+    // The opened text is brought fully on screen while it opens: the page
+    // moves up just enough for its lower edge (the lower titles of the list
+    // open into view), but never so far that the title goes under the
+    // header. A check after the movement corrects any rest.
+    function fitOpen(i, prev) {
+      var hh = hdr ? hdr.offsetHeight : 0, vh = window.innerHeight, gap = 24;
+      var tab = tabs[i].getBoundingClientRect();
+      // A text open above this one closes at the same time.
+      var shift = prev > -1 && prev < i && panels[prev] ? panels[prev].getBoundingClientRect().height : 0;
+      var top = tab.top - shift;
+      var inner = panels[i] && panels[i].firstElementChild;
+      var bottom = top + tab.height + (inner ? inner.scrollHeight : 0);
+      var dy = 0;
+      if (bottom > vh - gap) dy = Math.min(bottom - (vh - gap), top - hh - gap);
+      if (top + Math.min(dy, 0) < hh + gap) dy = Math.min(dy, top - hh - gap);
+      if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    function keepInView(i, prev) {
+      fitOpen(i, prev);
       clearTimeout(settleTimer);
-      settleTimer = setTimeout(function () {
-        var top = tabs[i].getBoundingClientRect().top, min = (hdr ? hdr.offsetHeight : 0) + 12;
-        if (top < min) window.scrollBy({ top: top - min - 12, behavior: reduceMotion ? "auto" : "smooth" });
-      }, reduceMotion ? 0 : 480);
+      settleTimer = setTimeout(function () { if (openArea === i) fitOpen(i, -1); }, reduceMotion ? 0 : 560);
     }
     function areaMode() {
       var wide = wideMQ.matches;
@@ -318,9 +335,9 @@
     tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function () {
         if (!wideMQ.matches) { openAreaSheet(i); return; }
-        var closing = openArea === i;
+        var closing = openArea === i, prev = openArea;
         setArea(closing ? -1 : i);
-        if (!closing) keepInView(i);
+        if (!closing) keepInView(i, prev);
       });
       tab.addEventListener("keydown", function (e) {
         var step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;

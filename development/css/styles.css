@@ -51,21 +51,28 @@
 }
 @media (min-width: 720px) { :root { --pad: 40px; } }
 /* Desktops: the same six roles, larger, and a wider page. Each size grows
-   a little with the window, from 1024px up to about 2560px:
-   label 13 · small 15–16 · body 18–20 · title 26–30 · lead 36–44 · display 56–72 */
+   a little with the window, from 1024px to 1920px:
+   label 14 · small 16–17 · body 19–20 · title 28–31 · lead 40–46 · display 60–70.
+   The hero headline alone is larger (80–109), it is the only text of its size.
+   From 1920px the whole page grows with the window as one piece (the root
+   size, up to 1.6 times on a 4K screen): a large screen shows the same
+   composition as a laptop, not a small column in the middle. Desktop
+   measures are in rem for that reason. */
 @media (min-width: 1024px) {
   :root {
-    --hdr: 72px; --pad: 56px;
-    --wrap: 1400px;
-    --t-label: 0.8125rem;
-    --t-small: clamp(0.9375rem, 0.82rem + 0.2vw, 1rem);
-    --t-body: clamp(1.125rem, 1rem + 0.15vw, 1.25rem);
-    --t-title: clamp(1.625rem, 1.27rem + 0.4vw, 1.875rem);
-    --t-lead-base: clamp(2.25rem, 1.6rem + 0.9vw, 2.75rem);
-    --t-display: clamp(3.5rem, 2.5rem + 1.25vw, 4.5rem);
+    --hdr: 4.5rem; --pad: 3.5rem;
+    --wrap: 90rem;
+    --t-label: 0.875rem;
+    --t-small: clamp(1rem, 0.9rem + 0.15vw, 1.0625rem);
+    --t-body: clamp(1.1875rem, 1.05rem + 0.15vw, 1.3125rem);
+    --t-title: clamp(1.75rem, 1.3rem + 0.55vw, 2.125rem);
+    --t-lead-base: clamp(2.5rem, 1.7rem + 1vw, 3.25rem);
+    --t-display: clamp(3.75rem, 2.6rem + 1.5vw, 5rem);
+    --t-hero: clamp(5rem, 2rem + 4vw, 7.5rem);
   }
 }
-@media (min-width: 1440px) { :root { --hdr: 80px; --pad: 64px; } }
+@media (min-width: 1440px) { :root { --hdr: 5rem; --pad: 4rem; } }
+@media (min-width: 1920px) { html { font-size: clamp(100%, 0.25rem + 0.625vw, 162.5%); } }
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -147,7 +154,7 @@ button { font: inherit; color: inherit; }
   transition: background 0.25s var(--ease);
 }
 .btn:hover { background: var(--red-dk); }
-@media (min-width: 1024px) { .btn { min-height: 54px; padding: 0 32px; } }
+@media (min-width: 1024px) { .btn { min-height: 3.375rem; padding: 0 2rem; } }
 .dark .btn { background: var(--beige); color: var(--red-dk); }
 .dark .btn:hover { background: #fff; }
 
@@ -200,12 +207,15 @@ button { font: inherit; color: inherit; }
   .lang-btn .flag { display: none; }
 }
 @media (min-width: 1024px) {
-  .brand img { height: 20px; }
-  .hdr-in { gap: 36px; }
-  .nav-list { gap: clamp(24px, 2.2vw, 44px); }
-  .lang-btn { height: 38px; padding: 0 12px; }
+  .brand img { height: 1.25rem; }
+  .hdr-in { gap: 2.25rem; }
+  .nav-list { gap: clamp(1.5rem, 2.2vw, 2.75rem); }
+  .lang-btn { gap: 0.5rem; height: 2.375rem; padding: 0 0.75rem; }
+  .lang-btn .flag { width: 1.125rem; height: 0.75rem; }
+  .lang-list { min-width: 12.25rem; }
+  .lang-list a { gap: 0.75rem; padding: 0.6875rem 1.125rem; }
 }
-@media (min-width: 1440px) { .brand img { height: 22px; } }
+@media (min-width: 1440px) { .brand img { height: 1.375rem; } }
 
 .nav-list { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(18px, 2.3vw, 36px); }
 .nav-list a {
@@ -409,12 +419,12 @@ button { font: inherit; color: inherit; }
 .area-sheet .area { margin-top: 4px; }
 
 @media (min-width: 1024px) {
-  .area-tab { padding: clamp(20px, 1.7vw, 28px) 0; }
+  .area-tab { grid-template-columns: 2.2em minmax(0, 1fr) 1.125rem; gap: 0.75rem; padding: clamp(1.125rem, 1.25vw, 1.5rem) 0; }
   .area-name { transition: color 0.3s var(--ease); }
   .area-tab:hover .area-name, .area-index li.is-open .area-name { color: var(--red-dk); }
   .area-index li.is-open::after { transform: scaleX(1); }
-  .area-plus { width: 18px; height: 18px; }
-  .area-plus::before, .area-plus::after { width: 18px; }
+  .area-plus { width: 1.125rem; height: 1.125rem; }
+  .area-plus::before, .area-plus::after { width: 1.125rem; }
   .area-index li.is-open .area-plus::after { transform: rotate(0deg); }
   /* The text opens and closes by its height (0fr → 1fr); while closed it
      is hidden from the reading order too. */
@@ -424,7 +434,7 @@ button { font: inherit; color: inherit; }
   }
   .js .area-index li.is-open .area { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.45s var(--ease), visibility 0s; }
   .area-index .area-in { min-height: 0; overflow: hidden; }
-  .area-index .area p { max-width: 44em; margin-left: calc(2.2em + 12px); padding: 0 0 clamp(24px, 2.2vw, 34px); color: var(--ink-soft); }
+  .area-index .area p { max-width: 44em; margin-left: calc(2.2em + 0.75rem); padding: 0 0 clamp(1.5rem, 2vw, 2.25rem); color: var(--ink-soft); }
 }
 
 /* Anwälte: portraits with the text laid over them. On phones held upright
@@ -494,7 +504,7 @@ a.pf-count:hover { text-decoration-color: currentColor; }
   grid-column: 1; font-size: var(--t-body); line-height: 1.6; color: var(--stingray);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
 }
-.news-lead .news-excerpt { -webkit-line-clamp: 3; }
+#aktuelles .news-excerpt { -webkit-line-clamp: 3; }
 .news-arrow { grid-column: 2; grid-row: 1 / span 3; position: relative; width: 26px; height: 1px; background: var(--espresso); transition: width 0.3s var(--ease), background 0.3s; }
 .news-arrow::after { content: ""; position: absolute; right: 0; top: -3px; width: 7px; height: 7px; border-top: 1px solid; border-right: 1px solid; transform: rotate(45deg); }
 .news-item > a:hover .news-title { color: var(--red); }
@@ -572,24 +582,15 @@ a.pf-count:hover { text-decoration-color: currentColor; }
    large quote at a time, in the same order on every screen. */
 .dark .pf-score { color: var(--beige); }
 @media (min-width: 1024px) {
-  .rv-summary { grid-template-columns: repeat(2, max-content); column-gap: clamp(64px, 8vw, 128px); padding-bottom: 28px; }
+  .rv-summary { grid-template-columns: repeat(2, max-content); }
   .rail.rail-reviews {
     display: flex; margin: 0; padding: 0; overflow-x: auto;
     scroll-snap-type: x mandatory; scroll-padding-inline: 0;
   }
   .rail.rail-reviews::after { display: none; }
-  .rail.rail-reviews > * { flex: 0 0 100%; margin-right: 48px; }
+  .rail.rail-reviews > * { flex: 0 0 100%; margin-right: 3rem; }
   .rail.rail-reviews > *:last-child { margin-right: 0; }
-  .rail-reviews .quote { padding-top: clamp(28px, 4vh, 44px); }
-  .rail-reviews .quote p { max-width: 30em; }
   .rv-main .rail-nav { display: flex; }
-}
-
-/* Aktuelles */
-@media (min-width: 1024px) {
-  .news-item > a { padding: 26px 0; }
-  .news-lead .news-excerpt { max-width: 52em; }
-  .news-item > a:hover .news-title { color: var(--red-dk); }
 }
 
 
@@ -648,6 +649,23 @@ a.pf-count:hover { text-decoration-color: currentColor; }
 .ftr-links { display: flex; gap: 22px; }
 .ftr-links a { text-decoration: none; }
 .ftr-links a:hover { color: var(--beige); }
+/* The name of the firm in large capitals along the lower edge of the page,
+   its lower half cut off by the edge, as wide as the content, in a red just
+   lighter than the ground. From 720px; phones keep their short footer. */
+.ftr-mark { display: none; }
+@media (min-width: 720px) {
+  .ftr { position: relative; padding-bottom: 0; }
+  .ftr > .wrap { position: relative; z-index: 1; }
+  .ftr-mark {
+    display: block; max-width: calc(var(--wrap) + 2 * var(--pad)); margin: clamp(1.25rem, 2.2vw, 2.5rem) auto 0;
+    padding: 0 max(var(--pad), env(safe-area-inset-right)) 0 max(var(--pad), env(safe-area-inset-left));
+  }
+  .ftr-mark svg { display: block; width: 100%; height: auto; overflow: hidden; }
+  .ftr-mark text { font-family: var(--font); font-weight: 600; letter-spacing: -0.02em; fill: #8A3350; }
+}
+/* Short pages: the footer reaches the lower edge of the window. */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+body > main { flex: 1 0 auto; }
 
 /* ---------- Profile sheet (dialog) ---------- */
 .sheet {
@@ -690,7 +708,7 @@ a.pf-count:hover { text-decoration-color: currentColor; }
 html.modal-open { overflow: hidden; }
 
 /* ---------- Article pages ---------- */
-.page { padding: calc(var(--hdr) + clamp(36px, 6vw, 88px)) 0 clamp(72px, 9vw, 128px); min-height: 72vh; }
+.page { padding: calc(var(--hdr) + clamp(36px, 6vw, 88px)) 0 clamp(72px, 9vw, 128px); }
 .narrow { max-width: 760px; }
 .back { margin-bottom: 26px; }
 .back::after { display: none; }
@@ -790,12 +808,13 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
 @media (max-width: 1023px) and (min-height: 500px) {
   .snap-page .areas { display: flex; flex-direction: column; }
 }
-@media (max-width: 1023px) and (min-height: 500px) and (max-height: 700px) {
-  .snap-page .news-lead .news-excerpt { -webkit-line-clamp: 2; }
+/* Aktuelles: phones and tablets show the titles only, three excerpts do
+   not fit one screen; tall tablets have room for two lines of each. */
+@media (max-width: 1023px) and (min-height: 500px) {
+  .snap-page #aktuelles .news-excerpt { display: none; }
 }
-/* Short screens: the titles of the articles only. */
-@media (max-width: 1023px) and (min-height: 500px) and (max-height: 640px) {
-  .snap-page .news-lead .news-excerpt { display: none; }
+@media (min-width: 720px) and (max-width: 1023px) and (min-height: 900px) {
+  .snap-page #aktuelles .news-excerpt { display: -webkit-box; -webkit-line-clamp: 2; }
 }
 /* Very short screens (iPhone SE, small Android phones): less space around
    the type and two articles, so every section still fits one screen. */
@@ -872,63 +891,152 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
 
 /* =========================================================================
    Desktops (from 1024px). Same colours, typeface and order as on phones,
-   composed for the width: a centred hero, sections as tall as their
-   content, two columns where the content allows it.
+   composed for the width: sections as tall as their content, the hero
+   text at the lower left, Kontakt as one full screen.
    ========================================================================= */
 @media (min-width: 1024px) {
-  .sec { padding: clamp(88px, 7vw, 152px) 0; }
+  .sec { padding: clamp(4.5rem, 5vw, 7.5rem) 0; }
+  .label { margin-bottom: clamp(1.75rem, 2.2vw, 2.5rem); }
+  .label::before { width: 0.5em; height: 0.5em; }
+  .text-link, .more-btn { gap: 0.75rem; padding: 0.5rem 0; }
+  .text-link::after, .more-btn::after { width: 1.5rem; }
+  .text-link:hover::after, .more-btn:hover::after { width: 2.5rem; }
 
-  /* Hero: headline and line centred, a little below the middle. */
-  .hero { align-items: center; }
-  .hero-text { display: flex; flex-direction: column; align-items: center; padding: 10vh 0 0; text-align: center; }
-  .hero-title { max-width: 12em; line-height: 1.06; letter-spacing: -0.03em; }
-  .hero-lead { max-width: 34em; margin-top: 30px; font-size: clamp(1.25rem, 1.05rem + 0.3vw, 1.375rem); line-height: 1.5; color: rgba(243, 238, 230, 0.88); }
-  .hero-lead::before { margin: 0 auto 22px; }
+  /* Hero: the headline large, at the lower left as on phones. */
+  .hero-text { padding-bottom: clamp(5.5rem, 14vh, 11rem); }
+  .hero-title { font-size: var(--t-hero); }
+  .hero-lead { max-width: 32em; margin-top: clamp(1.5rem, 2.2vw, 2.25rem); hyphens: manual; -webkit-hyphens: manual; }
+  .hero-lead::before { width: 3.5rem; margin-bottom: 1.25rem; }
+  .hero-cue { width: 2rem; height: 3.25rem; margin-left: -1rem; }
   .hero-media::after {
     background:
-      radial-gradient(ellipse 52% 38% at 50% 58%, rgba(22, 16, 13, 0.58), rgba(22, 16, 13, 0) 100%),
-      linear-gradient(to top, rgba(26, 19, 15, 0.82) 0%, rgba(26, 19, 15, 0.4) 34%, rgba(26, 19, 15, 0.28) 64%, rgba(26, 19, 15, 0.5) 100%);
+      radial-gradient(ellipse 70% 62% at 10% 100%, rgba(22, 16, 13, 0.62), rgba(22, 16, 13, 0) 72%),
+      linear-gradient(to top, rgba(26, 19, 15, 0.86) 0%, rgba(26, 19, 15, 0.5) 30%, rgba(26, 19, 15, 0.12) 60%, rgba(26, 19, 15, 0.46) 100%);
   }
 
-  /* Fokus: the languages line under the statement, over the full width. */
-  #kanzlei .langs { max-width: none; margin-top: clamp(48px, 5vw, 80px); }
+  /* Fokus: the statement, then the languages over the full width. */
+  #kanzlei .langs { max-width: none; margin-top: clamp(2.5rem, 3.6vw, 4rem); padding-top: 1.375rem; }
+  .langs .label-sm { margin-bottom: 0.75rem; }
+  .note { margin-top: 0.875rem; }
 
-  /* Anwälte: three cards; each photo keeps one format, the text starts
-     on its lower edge (over the suit) and the card grows with the text,
-     so a long translation never covers a face. */
-  .team { gap: clamp(24px, 2vw, 40px); }
+  /* Anwälte: three cards; each photo keeps one format (3:4, the version
+     with room above the head), the text starts on its lower edge (over
+     the suit) and the card grows with the text, so a long translation
+     never covers a face. */
+  .team { gap: clamp(1.5rem, 1.8vw, 2.25rem); }
   .person { display: flex; flex-direction: column; aspect-ratio: auto; background: var(--red-deep); }
-  .person-photo { aspect-ratio: 4 / 5; }
+  .person-photo { aspect-ratio: 3 / 4; }
+  .person-photo img { object-position: 50% 66%; }
+  #daniil-shalumov .person-photo img { object-position: 50% 54%; }
   .person-body {
     flex: 1 0 auto;
     display: flex; flex-direction: column; align-items: flex-start;
-    margin-top: -150px; padding: 76px clamp(22px, 2vw, 30px) 26px;
-    background: linear-gradient(to bottom, rgba(82, 23, 41, 0) 0, rgba(82, 23, 41, 0.86) 76px, var(--red-deep) 150px);
+    margin-top: -9.375rem; padding: 4.75rem clamp(1.375rem, 2vw, 1.875rem) 1.625rem;
+    background: linear-gradient(to bottom, rgba(82, 23, 41, 0) 0, rgba(82, 23, 41, 0.86) 4.75rem, var(--red-deep) 9.375rem);
   }
-  .person .more-btn { margin-top: auto; padding-top: 22px; }
+  .person-role { margin-top: 0.5rem; }
+  .person-meta, .person-note { margin-top: 0.75rem; }
+  .person-note { padding-left: 0.75rem; }
+  .person .more-btn { margin-top: auto; padding-top: 1.375rem; }
 
   /* Bewertungen: the scores on the left, one quote at a time on the right. */
-  .rv-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(56px, 6vw, 120px); align-items: start; }
-  .rv-summary { grid-template-columns: repeat(2, max-content); column-gap: clamp(40px, 4vw, 72px); padding-bottom: 0; border-bottom: 0; }
+  .rv-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); column-gap: clamp(3.5rem, 6vw, 7.5rem); align-items: start; }
+  .rv-summary { grid-template-columns: repeat(2, max-content); column-gap: clamp(2.5rem, 4vw, 4.5rem); padding-bottom: 0; border-bottom: 0; }
+  .pf-line { gap: 0.5rem; }
+  .stars { letter-spacing: 0.18em; }
   .rail-reviews .quote { padding-top: 0; }
   .rail-reviews .quote p { max-width: 32em; }
-  .rv-main .rail-nav { margin-top: clamp(28px, 3vw, 44px); }
+  .quote footer { margin-top: 1rem; }
+  .rv-main .rail-nav { margin-top: clamp(1.75rem, 3vw, 2.75rem); }
+  .rail-btn { width: 2.75rem; height: 2.75rem; margin: -0.625rem 0; }
+  .rail-btn svg { width: 1.375rem; height: 1.375rem; }
+  .rail-dots { gap: 0.5rem; }
+  .rail-dots span { width: 1rem; }
+  .rail-dots span.on { width: 1.875rem; }
 
-  /* Kontakt */
-  .contact-grid { gap: clamp(56px, 6vw, 120px); margin-bottom: 44px; }
+  /* Aktuelles on the homepage: the latest three side by side, each with
+     date, title and the start of the text; the arrows on one line. */
+  #aktuelles .news-list {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(2rem, 3.5vw, 4.5rem);
+    margin-bottom: clamp(1.75rem, 2.6vw, 2.75rem); border-top: 0;
+  }
+  #aktuelles .news-item { border-top: 1px solid var(--line-gold); border-bottom: 0; }
+  #aktuelles .news-item > a { display: flex; flex-direction: column; align-items: flex-start; gap: 0.875rem; height: 100%; padding: 1.75rem 0 0.75rem; }
+  #aktuelles .news-excerpt { margin-bottom: 1.5rem; -webkit-line-clamp: 4; }
+  #aktuelles .news-arrow { flex: none; margin-top: auto; }
+  .news-item > a:hover .news-title { color: var(--red-dk); }
+  .news-arrow { width: 1.625rem; }
+  .news-item > a:hover .news-arrow { width: 2.375rem; }
+  .news-arrow::after { top: -0.1875rem; width: 0.4375rem; height: 0.4375rem; }
+
+  /* The overview page: one article per row, date and field on the left,
+     the title large, the start of the text below it. */
+  .page .news-item > a {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 8fr) auto; column-gap: clamp(2rem, 4vw, 5rem); row-gap: 0;
+    align-items: start; padding: clamp(2rem, 2.6vw, 3rem) 0;
+  }
+  .page .news-meta { grid-column: 1; grid-row: 1 / span 2; padding-top: 0.75em; line-height: 1.6; }
+  .page .news-title { grid-column: 2; font-size: var(--t-lead); line-height: 1.14; letter-spacing: -0.025em; }
+  .page .news-excerpt { grid-column: 2; max-width: 46em; margin-top: 1rem; -webkit-line-clamp: 3; }
+  .page .news-arrow { grid-column: 3; grid-row: 1; align-self: center; }
+  .filters { gap: 0.375rem 1.75rem; margin-bottom: 2rem; }
+  .filters button { padding: 0.375rem 0; }
+
+  /* Kontakt: one full screen on its own, the label at the top; address,
+     telephone and e-mail in large type, one row each with its label on
+     the left. The name of the firm stands in the logo and the footer. */
+  #kontakt { padding: 0; }
+  #kontakt > .contact {
+    --cgap: clamp(2rem, 4vw, 5rem);
+    display: flex; flex-direction: column;
+    min-height: calc(100vh - var(--hdr)); min-height: calc(100dvh - var(--hdr));
+    padding-top: clamp(3.5rem, min(5vw, 9vh), 7.5rem); padding-bottom: clamp(2.5rem, min(4vw, 6vh), 5rem);
+  }
+  .contact-grid {
+    display: block; margin: auto 0 clamp(2rem, min(3.6vw, 5vh), 4rem);
+    font-size: var(--t-lead); line-height: 1.16; letter-spacing: -0.025em;
+    border-bottom: 1px solid rgba(191, 165, 122, 0.45);
+  }
+  .contact-col {
+    display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); column-gap: var(--cgap); align-items: baseline;
+    padding: clamp(1.25rem, min(2.6vw, 3.6vh), 3rem) 0; border-top: 1px solid rgba(191, 165, 122, 0.45);
+  }
+  .contact-k { grid-column: 1; grid-row: 1; margin: 0; letter-spacing: 0.14em; }
+  .contact-col > p:not(.contact-k) { grid-column: 2; }
+  .contact-col p + p { margin-top: 0.35em; }
+  .contact-col .contact-name { display: none; }
+  .contact-col .contact-name + p { margin-top: 0; }
+  #kontakt > .contact > .btn { align-self: flex-start; margin: 0 0 auto calc((100% - var(--cgap)) / 4 + var(--cgap)); }
+  .dark .contact-grid a:hover { text-decoration-thickness: 2px; text-underline-offset: 0.12em; }
+
+  /* Footer */
+  .ftr { padding-top: 1.625rem; }
+  .impressum summary { gap: 1rem; padding: 1rem 0; }
+  .impressum summary::after { width: 0.625rem; height: 0.625rem; }
+  .impressum-body { columns: 2 21rem; column-gap: 3.5rem; padding: 0.375rem 0 1.375rem; }
+  .legal { margin-bottom: 1.375rem; }
+  .ftr-bottom { gap: 0.375rem 1.5rem; padding-top: 1rem; }
+  .ftr-links { gap: 1.375rem; }
 
   /* Sheets (lawyers' profiles) */
-  .sheet-in { width: min(860px, 92vw); padding: 20px 64px 56px; }
+  .sheet-in { width: min(53.75rem, 92vw); max-height: 86vh; padding: 1.25rem 4rem 3.5rem; }
+  .sheet-close { width: 2.75rem; height: 2.75rem; margin: 0 -0.625rem 0.25rem auto; }
+  .sheet-close::before, .sheet-close::after { width: 1.25rem; }
+  .sheet-actions { gap: 0.875rem 1.75rem; margin-top: 2rem; padding-top: 1.5rem; }
 
   /* Articles and legal pages: the title over a wider column, the text in
-     a column of comfortable reading width. */
-  .page { padding: calc(var(--hdr) + clamp(48px, 5vw, 96px)) 0 clamp(88px, 8vw, 144px); }
-  .narrow { max-width: calc(960px + 2 * var(--pad)); }
+     a wide reading column (55rem, 880px at 1920). */
+  .page { padding: calc(var(--hdr) + clamp(3rem, 5vw, 6rem)) 0 clamp(5rem, 7vw, 8rem); }
+  .narrow { max-width: calc(60rem + 2 * var(--pad)); }
+  .back { margin-bottom: 1.625rem; }
+  .back::before { width: 1.5rem; }
+  .post-meta { margin-bottom: 0.875rem; }
   .post-title, .legal-page h1 { font-size: var(--t-display); line-height: 1.08; letter-spacing: -0.03em; }
   .post-title { max-width: 15em; }
-  .legal-page h1 { margin-bottom: 40px; }
-  .post-body, .post-foot, .legal-page .narrow > :not(h1) { max-width: 760px; }
-  .post-body { margin-top: 44px; }
+  .legal-page h1 { margin-bottom: 2.5rem; }
+  .post-body, .post-foot, .legal-page .narrow > :not(h1) { max-width: 55rem; }
+  .post-body { margin-top: 2.75rem; }
+  .post-foot { gap: 0.875rem 1.75rem; margin-top: 3rem; padding-top: 1.75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
