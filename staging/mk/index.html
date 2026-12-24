@@ -31,8 +31,21 @@
     <link rel="manifest" href="/staging/site.webmanifest?v=3" />
     <link rel="preload" href="/staging/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/staging/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/staging/css/styles.css?v=17" />
-    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="/staging/css/styles.css?v=18" />
+    <script>
+      /* The opening curtain: on the homepage, once per visit, not when the page
+         opens at a section (#...), not for reduced motion or automated browsers. */
+      (function (d) {
+        d.classList.add("js");
+        try {
+          if (d.classList.contains("snap-page") && !location.hash && !navigator.webdriver &&
+              !matchMedia("(prefers-reduced-motion: reduce)").matches && !sessionStorage.getItem("sp-intro")) {
+            sessionStorage.setItem("sp-intro", "1");
+            d.classList.add("with-intro");
+          }
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
 
     <script type="application/ld+json">
       {
@@ -66,6 +79,7 @@
   </head>
 
   <body>
+    <div class="intro" aria-hidden="true"><div class="intro-in"><img src="/staging/assets/logo-light.png" alt="" width="2431" height="169" /><span class="intro-line"></span></div></div>
     <a class="skip-link" href="#main" data-i18n="a11y.skip">Премини на содржината</a>
 
     <!-- HEADER:START -->
@@ -222,7 +236,7 @@
           <h2 class="label rv" data-i18n="nav.lawyers">Адвокати</h2>
           <div class="team rv">
             <article class="person" id="daniil-shalumov">
-              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/staging/assets/team-shalumov-phone.webp" width="960" height="1680" /><img src="/staging/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
+              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/staging/assets/team-shalumov-phone.webp?v=2" width="960" height="1680" /><img src="/staging/assets/team-shalumov.webp?v=2" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
               <div class="person-body">
                 <h3 class="person-name" data-i18n="lawyers.shalumov.name">Адв. Daniil Shalumov</h3>
                 <p class="person-role" data-i18n="lawyers.shalumov.position">Партнер</p>
@@ -439,7 +453,7 @@
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/staging/js/main.js?v=12" defer></script>
+    <script src="/staging/js/main.js?v=13" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>

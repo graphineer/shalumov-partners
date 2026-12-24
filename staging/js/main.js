@@ -409,6 +409,55 @@
     onScrollWords();
   });
 
+
+  /* ---------- Opening: curtain and headline ---------- */
+  // Only on the homepage, and only with motion allowed (see the CSS).
+  var stageOn = doc.classList.contains("snap-page") && !reduceMotion;
+  // Opening curtain (decided in the <head>): ends by itself, or at once on
+  // a click, tap, key or wheel. Ended early, the hero starts right away.
+  var intro = $(".intro");
+  if (intro && doc.classList.contains("with-intro")) {
+    var introTimer = setTimeout(function () { doc.classList.add("intro-done"); }, 2700);
+    intro.addEventListener("animationend", function (e) {
+      if (e.target === intro) { clearTimeout(introTimer); doc.classList.add("intro-done"); }
+    });
+    var skipIntro = function () {
+      if (doc.classList.contains("intro-done")) return;
+      clearTimeout(introTimer);
+      doc.classList.add("intro-done");
+      doc.classList.remove("with-intro");
+    };
+    ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) {
+      window.addEventListener(ev, skipIntro, { passive: true, once: true });
+    });
+  }
+
+  var heroTitle = $("#top .hero-title");
+
+  // The headline rises word by word: each word in a mask of its own.
+  if (stageOn && heroTitle) {
+    var wi = 0;
+    (function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { split(n); return; }
+        if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+        var frag = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var outer = document.createElement("span"), inner = document.createElement("span");
+          outer.className = "hw";
+          inner.textContent = part;
+          inner.style.setProperty("--i", wi++);
+          outer.appendChild(inner);
+          frag.appendChild(outer);
+        });
+        n.parentNode.replaceChild(frag, n);
+      });
+    })(heroTitle);
+    heroTitle.classList.add("split");
+  }
+
   /* ---------- Impressum: links open the disclosure first ---------- */
   var impressum = document.getElementById("impressum");
   function openImpressum(targetId) {

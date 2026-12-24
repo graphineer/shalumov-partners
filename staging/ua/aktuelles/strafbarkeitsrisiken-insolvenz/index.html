@@ -31,8 +31,21 @@
     <link rel="manifest" href="/staging/site.webmanifest?v=3" />
     <link rel="preload" href="/staging/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/staging/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/staging/css/styles.css?v=17" />
-    <script>document.documentElement.classList.add("js");</script>
+    <link rel="stylesheet" href="/staging/css/styles.css?v=18" />
+    <script>
+      /* The opening curtain: on the homepage, once per visit, not when the page
+         opens at a section (#...), not for reduced motion or automated browsers. */
+      (function (d) {
+        d.classList.add("js");
+        try {
+          if (d.classList.contains("snap-page") && !location.hash && !navigator.webdriver &&
+              !matchMedia("(prefers-reduced-motion: reduce)").matches && !sessionStorage.getItem("sp-intro")) {
+            sessionStorage.setItem("sp-intro", "1");
+            d.classList.add("with-intro");
+          }
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
 
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Ризики кримінальної відповідальності при банкрутстві","description":"Неплатоспроможність — делікатна тема, до якої директорам юридичної особи чи господарського товариства (зокрема UG, GmbH, GmbH & Co. KG, AG тощо) не варто ставитися легковажно. Хто реагує надто пізно або не реагує взагалі, ризикує не лише економічним крахом, а й особистою відповідальністю та кримінальними наслідками.","datePublished":"2025-07-10","inLanguage":"uk","mainEntityOfPage":"https://shalumov-partner.de/ua/aktuelles/strafbarkeitsrisiken-insolvenz/","author":{"@type":"Person","name":"RA Daniil Shalumov"},"publisher":{"@type":"Organization","name":"Shalumov & Partner","logo":{"@type":"ImageObject","url":"https://shalumov-partner.de/assets/Dash_Logo.png"}}}</script>
   </head>
@@ -171,7 +184,7 @@
         <!-- FOOTER:END -->
 
     <!-- SCRIPTS:START -->
-    <script src="/staging/js/main.js?v=12" defer></script>
+    <script src="/staging/js/main.js?v=13" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>
