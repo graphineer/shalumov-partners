@@ -94,12 +94,20 @@
     update();
   });
 
-  /* ---------- Phones: one section per screen ---------- */
-  // Upright phones and tablets show one section per screen (see the CSS).
-  // fitSections() gives each section the largest type that still fits one
-  // screen, between the bounds below.
+  /* ---------- One section per screen ---------- */
+  // Upright phones and tablets move one section per swipe, and each section
+  // is one frame (see the CSS); desktops scroll freely.
+  // fitSections() sets one factor for the whole page (--fit on <html>): the
+  // largest value up to 1 at which every framed section fits the small
+  // viewport, i.e. the screen with the browser bar shown. One factor for all
+  // sections keeps the sizes of the type in the same proportion everywhere.
   var snapMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
-  var FIT = { kanzlei: [0.82, 1.22], rechtsgebiete: [0.8, 1.2], bewertungen: [0.82, 1.2], aktuelles: [0.8, 1.2] };
+  var frameMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
+  function snapping() { return doc.classList.contains("snap-page") && !!snapMQ && snapMQ.matches; }
+  function framed() { return doc.classList.contains("snap-page") && !!frameMQ && frameMQ.matches; }
+  // Fokus is fitted on its own afterwards: its statement is the only text of
+  // that size on the page, and the Russian and Ukrainian texts are longer.
+  var FIT_IDS = ["rechtsgebiete", "bewertungen", "aktuelles", "kontakt"], FIT_MIN = 0.8, LEAD_MIN = 0.72;
   var probe = null;
   function screenHeight() {
     if (!probe) {
@@ -110,35 +118,43 @@
     }
     return probe.offsetHeight;
   }
+  function search(fits, lo, hi) {
+    if (fits(hi)) return hi;
+    if (fits(lo)) { for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; } }
+    fits(lo);
+    return lo;
+  }
   function fitSections() {
-    var on = doc.classList.contains("snap-page") && snapMQ && snapMQ.matches, h = on ? screenHeight() : 0;
-    Object.keys(FIT).forEach(function (id) {
+    var fokus = document.getElementById("kanzlei");
+    doc.style.removeProperty("--fit");
+    if (fokus) fokus.style.removeProperty("--fit-lead");
+    if (!framed()) return;
+    var h = screenHeight();
+    // On phones and tablets the footer follows Kontakt below the screen, so
+    // only the contact part has to fit there.
+    var secs = FIT_IDS.map(function (id) {
       var sec = document.getElementById(id);
-      if (!sec) return;
-      sec.style.removeProperty("--fit");
-      if (!on) return;
-      var lo = FIT[id][0], hi = FIT[id][1];
-      function fits(f) {
-        sec.style.setProperty("--fit", f.toFixed(3));
-        return sec.offsetHeight <= h + 1;
-      }
-      if (fits(hi) || !fits(lo)) return;
-      for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
-      fits(lo);
-    });
+      return sec && id === "kontakt" && snapping() ? $(".contact", sec) || sec : sec;
+    }).filter(Boolean);
+    if (!secs.length) return;
+    doc.classList.add("fit-measure");
+    function fits(f) {
+      doc.style.setProperty("--fit", f.toFixed(3));
+      return secs.every(function (sec) { return sec.offsetHeight <= h + 1; });
+    }
+    var f = search(fits, FIT_MIN, 1);
+    if (f === 1) doc.style.removeProperty("--fit");
+    if (fokus) {
+      var g = search(function (x) {
+        fokus.style.setProperty("--fit-lead", x.toFixed(3));
+        return fokus.offsetHeight <= h + 1;
+      }, Math.min(LEAD_MIN, f), f);
+      if (g === f) fokus.style.removeProperty("--fit-lead");
+    }
+    doc.classList.remove("fit-measure");
   }
-  // Anwälte on phones: one lawyer per screen, the photo taking the height
-  // the text leaves free. The longest text decides, so that all three
-  // photos have the same size.
-  var phoneMQ = window.matchMedia ? window.matchMedia("(max-width: 719px) and (min-height: 500px)") : null;
-  function equalPhotos() {
-    var photos = $$("#anwaelte .person-photo");
-    photos.forEach(function (p) { p.style.removeProperty("flex"); p.style.removeProperty("height"); });
-    if (!doc.classList.contains("snap-page") || !phoneMQ || !phoneMQ.matches || photos.length < 2) return;
-    var h = Math.min.apply(null, photos.map(function (p) { return p.offsetHeight; }));
-    photos.forEach(function (p) { p.style.flex = "none"; p.style.height = h + "px"; });
-  }
-  function layout() { fitSections(); equalPhotos(); }
+  var onLayout = [];
+  function layout() { fitSections(); onLayout.forEach(function (fn) { fn(); }); }
   // Only a change of width or of the small viewport height re-runs the
   // layout; the browser bars appearing and hiding while scrolling do not.
   var lastW = window.innerWidth, lastH = 0, layoutTimer = 0;
@@ -154,6 +170,72 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
   layout();
   lastH = probe ? probe.offsetHeight : 0;
+
+  /* ---------- Header colour and section marks ---------- */
+  // Each section of the homepage says whether it is dark, light or a photo
+  // (data-theme). The header takes the colour of the section under it, the
+  // browser bar on phones follows (theme-color), and the marks at the right
+  // edge show where the reader is.
+  var themed = $$("main > section[data-theme]");
+  var themeMeta = document.getElementById("theme-color");
+  var ticks = null, tickLinks = [];
+  var marked = themed.filter(function (s) { return s.id && s.id !== "top" && $(".label", s); });
+  if (marked.length > 2) {
+    ticks = document.createElement("nav");
+    ticks.className = "ticks";
+    // The main navigation already names every section; the marks only
+    // repeat it for the eye and the mouse.
+    ticks.setAttribute("aria-hidden", "true");
+    marked.forEach(function (sec) {
+      var a = document.createElement("a");
+      a.href = "#" + sec.id;
+      a.tabIndex = -1;
+      a.title = $(".label", sec).textContent.trim();
+      ticks.appendChild(a);
+      tickLinks.push(a);
+    });
+    document.body.appendChild(ticks);
+  }
+  function themeOf(sec) {
+    if (!sec) return "light";
+    return (snapping() && sec.getAttribute("data-theme-snap")) || sec.getAttribute("data-theme") || "light";
+  }
+  function sectionAt(y) {
+    for (var i = 0; i < themed.length; i++) {
+      var r = themed[i].getBoundingClientRect();
+      if (r.top <= y && r.bottom > y) return themed[i];
+    }
+    return null;
+  }
+  var lastTheme = "";
+  function paint() {
+    if (!themed.length) return;
+    var hh = hdr ? hdr.offsetHeight : 0;
+    // Desktops: the colour of the section just below the header, so it turns
+    // dark red as soon as Fokus reaches it, and the last strip of the hero
+    // photo never shows behind it as a black band.
+    var under = sectionAt(snapping() ? hh / 2 : hh + 1), theme = themeOf(under);
+    if (hdr) hdr.setAttribute("data-theme", theme);
+    // The browser bar: beige, dark red, or the dark of the hero photo.
+    var bar = theme === "light" ? "#F3EEE6" : under && under.id === "top" ? "#211915" : "#6E1F37";
+    if (themeMeta && bar !== lastTheme) themeMeta.setAttribute("content", bar);
+    lastTheme = bar;
+    if (!ticks) return;
+    var mid = sectionAt(window.innerHeight / 2);
+    ticks.setAttribute("data-theme", themeOf(mid));
+    if (!mid || mid.id === "top") ticks.setAttribute("data-hidden", "");
+    else ticks.removeAttribute("data-hidden");
+    tickLinks.forEach(function (a) {
+      if (mid && a.getAttribute("href") === "#" + mid.id) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+  }
+  var paintRaf = 0;
+  function schedulePaint() { if (!paintRaf) paintRaf = requestAnimationFrame(function () { paintRaf = 0; paint(); }); }
+  window.addEventListener("scroll", schedulePaint, { passive: true });
+  window.addEventListener("resize", schedulePaint);
+  onLayout.push(paint);
+  paint();
 
   /* ---------- Profile sheets (native <dialog>) ---------- */
   var lastOpener = null;
@@ -182,29 +264,149 @@
     $$("[data-close]", dlg).forEach(function (b) { b.addEventListener("click", function () { closeSheet(dlg); }); });
   });
 
-  /* ---------- Rechtsgebiete: a title opens its text in a sheet ---------- */
-  // Phones and tablets show only the six titles (desktops show the texts);
-  // a tap opens the text of one area in a sheet.
-  var areaSheet = document.getElementById("area-sheet");
-  var areaSheetBody = areaSheet && $(".area-sheet-body", areaSheet);
-  $$(".area-tab").forEach(function (tab) {
-    var panel = document.getElementById(tab.getAttribute("aria-controls"));
-    tab.setAttribute("aria-haspopup", "dialog");
-    tab.addEventListener("click", function () {
-      if (!areaSheet || !areaSheetBody || !panel || typeof areaSheet.showModal !== "function") return;
-      var copy = panel.cloneNode(true);
+  /* ---------- Rechtsgebiete: accordion on desktops, sheets elsewhere ---------- */
+  // From 1024px each title opens its text directly below it (click or
+  // Enter/Space); opening one closes the other, a second click closes it.
+  // On phones and tablets a tap opens the text in a sheet.
+  var areasBox = $("[data-areas]");
+  if (areasBox) {
+    var tabs = $$(".area-tab", areasBox);
+    var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute("aria-controls")); });
+    var rows = tabs.map(function (t) { return t.parentNode; });
+    var areaSheet = document.getElementById("area-sheet");
+    var areaSheetBody = areaSheet && $(".area-sheet-body", areaSheet);
+    var wideMQ = window.matchMedia("(min-width: 1024px)");
+    var openArea = -1, wasWide = null, settleTimer = 0;
+    function setArea(i) {
+      openArea = i;
+      tabs.forEach(function (t, j) { t.setAttribute("aria-expanded", j === i ? "true" : "false"); });
+      rows.forEach(function (r, j) { r.classList.toggle("is-open", j === i); });
+    }
+    // The opened text is brought fully on screen while it opens: the page
+    // moves up just enough for its lower edge (the lower titles of the list
+    // open into view), but never so far that the title goes under the
+    // header. A check after the movement corrects any rest.
+    function fitOpen(i, prev) {
+      var hh = hdr ? hdr.offsetHeight : 0, vh = window.innerHeight, gap = 24;
+      var tab = tabs[i].getBoundingClientRect();
+      // A text open above this one closes at the same time.
+      var shift = prev > -1 && prev < i && panels[prev] ? panels[prev].getBoundingClientRect().height : 0;
+      var top = tab.top - shift;
+      var inner = panels[i] && panels[i].firstElementChild;
+      var bottom = top + tab.height + (inner ? inner.scrollHeight : 0);
+      var dy = 0;
+      if (bottom > vh - gap) dy = Math.min(bottom - (vh - gap), top - hh - gap);
+      if (top + Math.min(dy, 0) < hh + gap) dy = Math.min(dy, top - hh - gap);
+      if (Math.abs(dy) > 2) window.scrollBy({ top: dy, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    function keepInView(i, prev) {
+      fitOpen(i, prev);
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(function () { if (openArea === i) fitOpen(i, -1); }, reduceMotion ? 0 : 560);
+    }
+    function areaMode() {
+      var wide = wideMQ.matches;
+      if (wide === wasWide) return;
+      wasWide = wide;
+      areasBox.classList.toggle("is-accordion", wide);
+      if (wide) {
+        tabs.forEach(function (t) { t.removeAttribute("aria-haspopup"); });
+        setArea(openArea);
+      } else {
+        tabs.forEach(function (t) { t.removeAttribute("aria-expanded"); t.setAttribute("aria-haspopup", "dialog"); });
+        rows.forEach(function (r) { r.classList.remove("is-open"); });
+      }
+    }
+    function openAreaSheet(i) {
+      if (!areaSheet || !areaSheetBody || typeof areaSheet.showModal !== "function" || !panels[i]) return;
+      var copy = panels[i].cloneNode(true);
       copy.removeAttribute("id");
       copy.removeAttribute("aria-labelledby");
       var t = $(".area-title", copy);
       if (t) t.id = "area-sheet-t";
       areaSheetBody.innerHTML = "";
       areaSheetBody.appendChild(copy);
-      lastOpener = tab;
+      lastOpener = tabs[i];
       areaSheet.showModal();
       doc.classList.add("modal-open");
       var inner = $(".sheet-in", areaSheet);
       if (inner) inner.scrollTop = 0;
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () {
+        if (!wideMQ.matches) { openAreaSheet(i); return; }
+        var closing = openArea === i, prev = openArea;
+        setArea(closing ? -1 : i);
+        if (!closing) keepInView(i, prev);
+      });
+      tab.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        tabs[(i + step + tabs.length) % tabs.length].focus();
+      });
     });
+    onLayout.push(areaMode);
+    areaMode();
+  }
+
+  /* ---------- Fokus: the statement lights up word by word ---------- */
+  $$(".lede[data-words]").forEach(function (lede) {
+    if (reduceMotion) return;
+    var words = [];
+    (function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { split(n); return; }
+        if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+        var frag = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement("span");
+          w.className = "w";
+          w.textContent = part;
+          frag.appendChild(w);
+          words.push(w);
+        });
+        n.parentNode.replaceChild(frag, n);
+      });
+    })(lede);
+    if (!words.length) return;
+    lede.classList.add("has-words");
+    var lit = -1;
+    function light(n) {
+      if (n === lit) return;
+      lit = n;
+      words.forEach(function (w, i) { w.classList.toggle("on", i < n); });
+    }
+    // Phones (one section per screen): the words light up one after another
+    // once the section is on screen. Larger screens: they follow the scroll.
+    // Desktops: from the top of the statement at the bottom edge of the
+    // window to its end at 85%, so all words are lit once the section has
+    // come up under the header. Landscape phones: from 80% to 70%.
+    function onScrollWords() {
+      if (snapping()) return;
+      var r = lede.getBoundingClientRect(), vh = window.innerHeight;
+      var p = window.innerWidth >= 1024 ? (vh - r.top) / (vh * 0.15 + r.height) : (vh * 0.8 - r.top) / (vh * 0.1 + r.height);
+      light(Math.round(Math.max(0, Math.min(1, p)) * words.length));
+    }
+    var wordsRaf = 0;
+    window.addEventListener("scroll", function () {
+      if (!wordsRaf) wordsRaf = requestAnimationFrame(function () { wordsRaf = 0; onScrollWords(); });
+    }, { passive: true });
+    if ("IntersectionObserver" in window) {
+      var step = Math.min(55, 1500 / words.length);
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting || !snapping()) return;
+          words.forEach(function (w, i) { w.style.transitionDelay = Math.round(250 + i * step) + "ms"; });
+          light(words.length);
+          setTimeout(function () { words.forEach(function (w) { w.style.transitionDelay = ""; }); }, 250 + words.length * step + 700);
+        });
+      }, { threshold: 0.35 }).observe(lede);
+    }
+    onLayout.push(function () { if (snapping()) { if (lit > 0) light(words.length); } else onScrollWords(); });
+    onScrollWords();
   });
 
   /* ---------- Impressum: links open the disclosure first ---------- */

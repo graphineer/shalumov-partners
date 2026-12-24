@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title data-i18n-title="meta.title">Shalumov &amp; Partner — Адвокати во Минхен | Казнено и стопанско право</title>
     <meta name="description" data-i18n-meta="meta.description" content="Адвокатска канцеларија Shalumov &amp; Partner во Минхен. Кривично право, стопанско кривично право и стопанско право — решителна одбрана и економски промислен совет, низ цела Германија." />
-    <meta name="theme-color" content="#F3EEE6" />
+    <meta name="theme-color" content="#211915" id="theme-color" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="canonical" id="canonical-link" href="https://shalumov-partner.de/mk/" />
     <link rel="alternate" hreflang="de" href="https://shalumov-partner.de/" />
@@ -31,7 +31,7 @@
     <link rel="manifest" href="/staging/site.webmanifest?v=3" />
     <link rel="preload" href="/staging/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/staging/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/staging/css/styles.css?v=10" />
+    <link rel="stylesheet" href="/staging/css/styles.css?v=16" />
     <script>document.documentElement.classList.add("js");</script>
 
     <script type="application/ld+json">
@@ -72,7 +72,7 @@
     <header class="hdr" id="hdr">
       <div class="hdr-in">
         <a class="brand" href="/staging/mk/" data-home-link aria-label="Shalumov &amp; Partner">
-          <img src="/staging/assets/Dash_Logo.png" alt="Shalumov &amp; Partner" width="2431" height="169" />
+          <img class="brand-dark" src="/staging/assets/Dash_Logo.png" alt="Shalumov &amp; Partner" width="2431" height="169" /><img class="brand-light" src="/staging/assets/logo-light.png" alt="" width="2431" height="169" aria-hidden="true" />
         </a>
 
         <nav class="nav" id="nav" aria-label="Navigation">
@@ -107,7 +107,7 @@
 
     <main id="main">
       <!-- 1 — First screen: the image, the claim, nothing else. -->
-      <section class="hero snap" id="top">
+      <section class="hero snap" id="top" data-theme="clear">
         <div class="hero-media" aria-hidden="true">
           <img class="hero-img" src="/staging/assets/court-building-2070.webp" srcset="/staging/assets/court-building-1280.webp 1280w, /staging/assets/court-building-2070.webp 2070w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
         </div>
@@ -119,71 +119,90 @@
       </section>
 
       <!-- 2 — Fokus + languages -->
-      <section class="sec snap" id="kanzlei">
+      <section class="sec snap dark" id="kanzlei" data-theme="dark">
         <div class="wrap">
           <h2 class="label rv" data-i18n="fokus.eyebrow">Фокус</h2>
-          <p class="lede rv" data-i18n="fokus.lead">Ние сме економски ориентирана адвокатска канцеларија во срцето на Минхен со фокус на кривичното право, економското кривично право и трговското право. Со мрежа на искусни адвокати, нудиме консултации и застапување на клиенти низ целата држава со висок професионален стандард и борбен пристап.</p>
+          <div class="lede rv" data-words>
+            <p data-i18n="fokus.lead">Ние сме економски ориентирана адвокатска канцеларија во срцето на Минхен со фокус на кривичното право, економското кривично право и трговското право.</p>
+            <p data-i18n="fokus.lead2">Со мрежа на искусни адвокати, нудиме консултации и застапување на клиенти низ целата држава со висок професионален стандард и борбен пристап.</p>
+          </div>
           <div class="langs rv">
             <p class="label label-sm" data-i18n="foreign.languagesLabel">Јазици за советување</p>
             <ul class="lang-names">
-              <li lang="de">Deutsch</li>
-              <li lang="en">English</li>
-              <li lang="ru">Русский</li>
-              <li lang="uk">Українська</li>
-              <li lang="bg">Български</li>
-              <li lang="mk">Македонски</li>
+              <li lang="de"><span class="ln-full">Deutsch</span><span class="ln-code" aria-hidden="true">DE</span></li>
+              <li lang="en"><span class="ln-full">English</span><span class="ln-code" aria-hidden="true">EN</span></li>
+              <li lang="ru"><span class="ln-full">Русский</span><span class="ln-code" aria-hidden="true">RU</span></li>
+              <li lang="uk"><span class="ln-full">Українська</span><span class="ln-code" aria-hidden="true">UA</span></li>
+              <li lang="bg"><span class="ln-full">Български</span><span class="ln-code" aria-hidden="true">BG</span></li>
+              <li lang="mk"><span class="ln-full">Македонски</span><span class="ln-code" aria-hidden="true">MK</span></li>
             </ul>
             <p class="note" data-i18n="foreign.note">Преписката и првичната консултација се можни на избраниот јазик. За други јазични региони работиме со меѓународна мрежа.</p>
           </div>
         </div>
       </section>
 
-      <!-- 3 — Rechtsgebiete: on desktops the six texts in three columns; phones
-           and tablets show an index of the titles, a tap opens the text. -->
-      <section class="sec snap" id="rechtsgebiete">
+      <!-- 3 — Rechtsgebiete: an index of the six titles. Phones and tablets open the text
+           in a sheet; from 1024px it shows in the panel beside the index. -->
+      <section class="sec snap" id="rechtsgebiete" data-theme="light">
         <div class="wrap">
           <h2 class="label rv" data-i18n="services.eyebrow">Правни области</h2>
           <div class="areas rv" data-areas>
           <ol class="area-index">
-            <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">Општо кривично право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-2" aria-controls="area-2"><span class="num" aria-hidden="true">02</span><span class="area-name" data-i18n="services.a2.title">Стопанско кривично право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-3" aria-controls="area-3"><span class="num" aria-hidden="true">03</span><span class="area-name" data-i18n="services.a3.title">Трговско и друштвено право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-4" aria-controls="area-4"><span class="num" aria-hidden="true">04</span><span class="area-name" data-i18n="services.a4.title">Извршно право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-5" aria-controls="area-5"><span class="num" aria-hidden="true">05</span><span class="area-name" data-i18n="services.a5.title">Стечајно и санациско право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-6" aria-controls="area-6"><span class="num" aria-hidden="true">06</span><span class="area-name" data-i18n="services.a6.title">Граѓанско и договорно право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">Општо кривично право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-1" aria-labelledby="area-tab-1">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">01</span>
+                  <h3 class="area-title" data-i18n="services.a1.title">Општо кривично право</h3>
+                  <p data-i18n="services.a1.body">Во кривичното право бранеме доследно и со полна решителност, од истражната постапка до главниот претрес. Меѓу другото, ги застапуваме клиентите во постапки за телесна повреда, измама, кражба, разбојништво, закана, присила, сексуални и наркотички деликти според Законот за опојни дроги (BtMG), во кривични дела поврзани со сообраќајот, како и при претреси на дом и прашања во врска со притворот. Во секоја фаза од постапката вашите права се во центарот, со јасна, стратешки втемелена и издржлива одбрана.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-2" aria-controls="area-2"><span class="num" aria-hidden="true">02</span><span class="area-name" data-i18n="services.a2.title">Стопанско кривично право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-2" aria-labelledby="area-tab-2">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">02</span>
+                  <h3 class="area-title" data-i18n="services.a2.title">Стопанско кривично право</h3>
+                  <p data-i18n="services.a2.body">Во стопанското кривично право пресудни се прецизната анализа на списите и длабокото разбирање на економските односи. Ги застапуваме клиентите во постапки за измама, злоупотреба на доверба, даночно затајување, перење пари, во кривичното право поврзано со стечајот, како и во сложени истражни постапки против управители и раководни лица. Нашите адвокати работат со изразена економска компетентност и искуство од водечки стопански канцеларии, за навремено да ги спречат кривичноправните ризици и да развијат јасно структурирана, економски промислена одбранбена стратегија.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-3" aria-controls="area-3"><span class="num" aria-hidden="true">03</span><span class="area-name" data-i18n="services.a3.title">Трговско и друштвено право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-3" aria-labelledby="area-tab-3">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">03</span>
+                  <h3 class="area-title" data-i18n="services.a3.title">Трговско и друштвено право</h3>
+                  <p data-i18n="services.a3.body">Во стопанското право ги советуваме и застапуваме друштвата, содружниците и основачите со јасно разбирање на деловните процеси. Нашите акценти се во друштвеното право, при основање на друштва, како и во тековната правна поддршка на друштвата. Ја спојуваме правната прецизност со економското размислување и развиваме практични и прилагодени решенија за вашиот деловен субјект.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-4" aria-controls="area-4"><span class="num" aria-hidden="true">04</span><span class="area-name" data-i18n="services.a4.title">Извршно право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-4" aria-labelledby="area-tab-4">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">04</span>
+                  <h3 class="area-title" data-i18n="services.a4.title">Извршно право</h3>
+                  <p data-i18n="services.a4.body">Во извршното право ги поддржуваме доверителите и должниците при ефикасното остварување и одбрана од парични побарувања во постапката за присилно извршување. Ги испитуваме и спроведуваме мерките за присилно извршување, доследно ги наплаќаме извршните побарувања и се браниме од недопуштени извршни дејства.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-5" aria-controls="area-5"><span class="num" aria-hidden="true">05</span><span class="area-name" data-i18n="services.a5.title">Стечајно и санациско право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-5" aria-labelledby="area-tab-5">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">05</span>
+                  <h3 class="area-title" data-i18n="services.a5.title">Стечајно и санациско право</h3>
+                  <p data-i18n="services.a5.body">Во стечајното и санациското право ги придружуваме претприемачите и физичките лица во економски исклучителни ситуации при правното и структурното реорганизирање. Застапуваме во стечајни постапки, развиваме вонсудски решенија за порамнување на долговите и санација и создаваме правно сигурни основи за нов економски почеток.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-6" aria-controls="area-6"><span class="num" aria-hidden="true">06</span><span class="area-name" data-i18n="services.a6.title">Граѓанско и договорно право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-6" aria-labelledby="area-tab-6">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">06</span>
+                  <h3 class="area-title" data-i18n="services.a6.title">Граѓанско и договорно право</h3>
+                  <p data-i18n="services.a6.body">Во општото граѓанско право и договорното право ги советуваме и застапуваме клиентите во сите облигациски прашања. Ги испитуваме, обликуваме и оптимизираме договорите во однос на правната издржливост, економските ризици и јасната остварливост на вашите барања.</p>
+                </div>
+              </article>
+            </li>
           </ol>
-          <div class="area-panels">
-            <article class="area" id="area-1" aria-labelledby="area-tab-1">
-              <span class="num" aria-hidden="true">01</span>
-              <h3 class="area-title" data-i18n="services.a1.title">Општо кривично право</h3>
-              <p data-i18n="services.a1.body">Во кривичното право бранеме доследно и со полна решителност, од истражната постапка до главниот претрес. Меѓу другото, ги застапуваме клиентите во постапки за телесна повреда, измама, кражба, разбојништво, закана, присила, сексуални и наркотички деликти според Законот за опојни дроги (BtMG), во кривични дела поврзани со сообраќајот, како и при претреси на дом и прашања во врска со притворот. Во секоја фаза од постапката вашите права се во центарот, со јасна, стратешки втемелена и издржлива одбрана.</p>
-            </article>
-            <article class="area" id="area-2" aria-labelledby="area-tab-2">
-              <span class="num" aria-hidden="true">02</span>
-              <h3 class="area-title" data-i18n="services.a2.title">Стопанско кривично право</h3>
-              <p data-i18n="services.a2.body">Во стопанското кривично право пресудни се прецизната анализа на списите и длабокото разбирање на економските односи. Ги застапуваме клиентите во постапки за измама, злоупотреба на доверба, даночно затајување, перење пари, во кривичното право поврзано со стечајот, како и во сложени истражни постапки против управители и раководни лица. Нашите адвокати работат со изразена економска компетентност и искуство од водечки стопански канцеларии, за навремено да ги спречат кривичноправните ризици и да развијат јасно структурирана, економски промислена одбранбена стратегија.</p>
-            </article>
-            <article class="area" id="area-3" aria-labelledby="area-tab-3">
-              <span class="num" aria-hidden="true">03</span>
-              <h3 class="area-title" data-i18n="services.a3.title">Трговско и друштвено право</h3>
-              <p data-i18n="services.a3.body">Во стопанското право ги советуваме и застапуваме друштвата, содружниците и основачите со јасно разбирање на деловните процеси. Нашите акценти се во друштвеното право, при основање на друштва, како и во тековната правна поддршка на друштвата. Ја спојуваме правната прецизност со економското размислување и развиваме практични и прилагодени решенија за вашиот деловен субјект.</p>
-            </article>
-            <article class="area" id="area-4" aria-labelledby="area-tab-4">
-              <span class="num" aria-hidden="true">04</span>
-              <h3 class="area-title" data-i18n="services.a4.title">Извршно право</h3>
-              <p data-i18n="services.a4.body">Во извршното право ги поддржуваме доверителите и должниците при ефикасното остварување и одбрана од парични побарувања во постапката за присилно извршување. Ги испитуваме и спроведуваме мерките за присилно извршување, доследно ги наплаќаме извршните побарувања и се браниме од недопуштени извршни дејства.</p>
-            </article>
-            <article class="area" id="area-5" aria-labelledby="area-tab-5">
-              <span class="num" aria-hidden="true">05</span>
-              <h3 class="area-title" data-i18n="services.a5.title">Стечајно и санациско право</h3>
-              <p data-i18n="services.a5.body">Во стечајното и санациското право ги придружуваме претприемачите и физичките лица во економски исклучителни ситуации при правното и структурното реорганизирање. Застапуваме во стечајни постапки, развиваме вонсудски решенија за порамнување на долговите и санација и создаваме правно сигурни основи за нов економски почеток.</p>
-            </article>
-            <article class="area" id="area-6" aria-labelledby="area-tab-6">
-              <span class="num" aria-hidden="true">06</span>
-              <h3 class="area-title" data-i18n="services.a6.title">Граѓанско и договорно право</h3>
-              <p data-i18n="services.a6.body">Во општото граѓанско право и договорното право ги советуваме и застапуваме клиентите во сите облигациски прашања. Ги испитуваме, обликуваме и оптимизираме договорите во однос на правната издржливост, економските ризици и јасната остварливост на вашите барања.</p>
-            </article>
-          </div>
           </div>
         </div>
         <dialog class="sheet area-sheet" id="area-sheet" aria-labelledby="area-sheet-t">
@@ -193,39 +212,45 @@
           </div>
         </dialog>
       </section>
-
       <!-- 4 — Anwälte. Andrii Krasovytskyi: wording is the client's legally reviewed
            text (Website_Texte_Andrii_Krasovytskyi_Endfassung.docx). Never "RA",
            "Rechtsanwalt" or "Partner" for him; "Of Counsel" only together with
            "für ukrainisches Recht"; the registration notice stays visible right
            under his name; his profile links to his Impressum block. -->
-      <section class="sec snap" id="anwaelte">
+      <section class="sec snap dark" id="anwaelte" data-theme="dark" data-theme-snap="clear">
         <div class="wrap">
           <h2 class="label rv" data-i18n="nav.lawyers">Адвокати</h2>
           <div class="team rv">
             <article class="person" id="daniil-shalumov">
-              <figure class="person-photo"><img src="/staging/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name" data-i18n="lawyers.shalumov.name">Адв. Daniil Shalumov</h3>
-              <p class="person-role" data-i18n="lawyers.shalumov.position">Партнер</p>
-              <p class="person-meta" data-i18n="lawyers.shalumov.meta">Кривично право · Стопанско кривично право · Друштвено право · германски / англиски / руски</p>
-              <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Дознајте повеќе</span></button>
+              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/staging/assets/team-shalumov-phone.webp" width="960" height="1680" /><img src="/staging/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
+              <div class="person-body">
+                <h3 class="person-name" data-i18n="lawyers.shalumov.name">Адв. Daniil Shalumov</h3>
+                <p class="person-role" data-i18n="lawyers.shalumov.position">Партнер</p>
+                <p class="person-meta" data-i18n="lawyers.shalumov.meta">Кривично право · Стопанско кривично право · Друштвено право · германски / англиски / руски</p>
+                <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Дознајте повеќе</span></button>
+              </div>
             </article>
             <article class="person" id="davor-berov">
-              <figure class="person-photo"><img src="/staging/assets/team-berov.webp" alt="Davor Berov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name" data-i18n="lawyers.berov.name">Адв. Davor Berov</h3>
-              <p class="person-role" data-i18n="lawyers.berov.position">Партнер</p>
-              <p class="person-meta" data-i18n="lawyers.berov.meta">Право за странци · Работно право · Семејно право · бугарски / македонски / германски / англиски</p>
-              <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Дознајте повеќе</span></button>
+              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/staging/assets/team-berov-phone.webp" width="960" height="1680" /><img src="/staging/assets/team-berov.webp" alt="Davor Berov" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
+              <div class="person-body">
+                <h3 class="person-name" data-i18n="lawyers.berov.name">Адв. Davor Berov</h3>
+                <p class="person-role" data-i18n="lawyers.berov.position">Партнер</p>
+                <p class="person-meta" data-i18n="lawyers.berov.meta">Право за странци · Работно право · Семејно право · бугарски / македонски / германски / англиски</p>
+                <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Дознајте повеќе</span></button>
+              </div>
             </article>
             <article class="person" id="andrii-krasovytskyi">
-              <figure class="person-photo"><img src="/staging/assets/team-krasovytskyi.webp" alt="Andrii Krasovytskyi" width="960" height="1440" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name">Andrii Krasovytskyi</h3>
-              <p class="person-role" data-i18n="ofcounsel.title">Of Counsel за украинско право</p>
-              <p class="person-note" data-i18n="foreign.andrii.note">Andrii Krasovytskyi е украински адвокат и е регистриран кај Федералната служба за правда на Германија согласно § 10 став 1 реченица 1 бр. 3 RDG за правни услуги од украинското право. Тој не е овластен како германски Rechtsanwalt.</p>
-              <p class="person-meta" data-i18n="foreign.andrii.meta">Украинско семејно, граѓанско и кривично право · Украински / Руски / Германски</p>
-              <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Дознајте повеќе</span></button>
+              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/staging/assets/team-krasovytskyi-phone.webp?v=2" width="960" height="1680" /><img src="/staging/assets/team-krasovytskyi.webp?v=2" alt="Andrii Krasovytskyi" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
+              <div class="person-body">
+                <h3 class="person-name">Andrii Krasovytskyi</h3>
+                <p class="person-role" data-i18n="ofcounsel.title">Of Counsel за украинско право</p>
+                <p class="person-note" data-i18n="foreign.andrii.note">Andrii Krasovytskyi е украински адвокат и е регистриран кај Федералната служба за правда на Германија согласно § 10 став 1 реченица 1 бр. 3 RDG за правни услуги од украинското право. Тој не е овластен како германски Rechtsanwalt.</p>
+                <p class="person-meta" data-i18n="foreign.andrii.meta">Украинско семејно, граѓанско и кривично право · Украински / Руски / Германски</p>
+                <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Дознајте повеќе</span></button>
+              </div>
             </article>
           </div>
+          <p class="team-note rv" data-i18n="foreign.andrii.note">Andrii Krasovytskyi е украински адвокат и е регистриран кај Федералната служба за правда на Германија согласно § 10 став 1 реченица 1 бр. 3 RDG за правни услуги од украинското право. Тој не е овластен како германски Rechtsanwalt.</p>
         </div>
 
         <dialog class="sheet" id="bio-shalumov" aria-labelledby="bio-shalumov-t">
@@ -294,11 +319,12 @@
 
       <!-- 5 — Bewertungen: Google left, anwalt.de right, same structure for both.
            Rendered at build time from content/reviews.json (see README). -->
-      <section class="sec snap dark" id="bewertungen">
+      <section class="sec snap dark" id="bewertungen" data-theme="dark">
         <div class="wrap">
           <h2 class="label rv" data-i18n="reviews.eyebrow">Рецензии</h2>
-          <div class="rv">
-          <!-- REVIEWS_SUM:START --><div class="rv-summary"><div class="rv-platform"><p class="pf-name">Google</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 од 5 ѕвезди">★★★★★</span></p><p class="pf-count">12 рецензии</p></div><div class="rv-platform"><p class="pf-name">anwalt.de</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 од 5 ѕвезди">★★★★★</span></p><p class="pf-count">23 рецензии</p></div></div><!-- REVIEWS_SUM:END -->
+          <div class="rv-grid rv">
+          <!-- REVIEWS_SUM:START --><div class="rv-summary"><div class="rv-platform"><p class="pf-name">Google</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 од 5 ѕвезди">★★★★★</span></p><a class="pf-count" href="https://www.google.com/maps/search/?api=1&amp;query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&amp;query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" target="_blank" rel="noopener noreferrer nofollow">12 рецензии <span aria-hidden="true">↗</span></a></div><div class="rv-platform"><p class="pf-name">anwalt.de</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 од 5 ѕвезди">★★★★★</span></p><a class="pf-count" href="https://www.anwalt.de/shalumov--partner/bewertungen" target="_blank" rel="noopener noreferrer nofollow">23 рецензии <span aria-hidden="true">↗</span></a></div></div><!-- REVIEWS_SUM:END -->
+          <div class="rv-main">
           <div class="rail rail-reviews" data-rail tabindex="0" aria-label="Рецензии" data-i18n-attr="aria-label:reviews.eyebrow">
             <!-- REVIEWS:START -->
             <blockquote class="quote" lang="de"><p>Sehr gute und extrem schnelle Bearbeitung. Herr Shalumov hat mir eine präzise und wirklich hilfreiche schriftliche Stellungnahme erstellt. Die gesamte Abwicklung war unkompliziert und sehr kundenorientiert. Klare Weiterempfehlung!</p><footer><span class="quote-author">Tobias Weber</span><span class="quote-src">Google</span></footer></blockquote>
@@ -314,20 +340,20 @@
             <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Назад" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
             <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Напред" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
-          <!-- REVIEWS_LINKS:START --><p class="rv-links"><span>Сите рецензии</span><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&amp;query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" target="_blank" rel="noopener noreferrer nofollow">Google ↗</a><a class="text-link" href="https://www.anwalt.de/shalumov--partner/bewertungen" target="_blank" rel="noopener noreferrer nofollow">anwalt.de ↗</a></p><!-- REVIEWS_LINKS:END -->
+          </div>
           </div>
         </div>
       </section>
 
       <!-- 6 — Aktuelles: the three latest articles, rendered at build time. -->
-      <section class="sec snap" id="aktuelles">
+      <section class="sec snap" id="aktuelles" data-theme="light">
         <div class="wrap">
           <h2 class="label rv" data-i18n="news.eyebrow">Актуелно</h2>
           <ol class="news-list rv">
             <!-- NEWS:START -->
             <li class="news-item news-lead"><a href="/staging/mk/aktuelles/strafbarkeitsrisiken-insolvenz/"><span class="news-meta">10 јули 2025 г. · Стопанско право</span><span class="news-title">Ризици од кривична одговорност при стечај</span><span class="news-excerpt">Стечајот е чувствителна тема што управителите на правно лице, односно трговско друштво на капитал (особено UG, GmbH, GmbH &amp; Co. KG, AG и др.) не треба да ја сфатат олесно. Кој реагира предоцна или воопшто не реагира, ризикува не само економски крај, туку и лична одговорност и кривични последици.</span><span class="news-arrow" aria-hidden="true"></span></a></li>
-            <li class="news-item"><a href="/staging/mk/aktuelles/vorladung-polizei-staatsanwaltschaft/"><span class="news-meta">24 јуни 2025 г. · Казнено право</span><span class="news-title">Покана од полицијата или јавното обвинителство — што да правам?</span><span class="news-arrow" aria-hidden="true"></span></a></li>
-            <li class="news-item"><a href="/staging/mk/aktuelles/transaktionen-russland-deutschland/"><span class="news-meta">9 април 2025 г. · Стопанско право</span><span class="news-title">Комплајанс и актуелна правна состојба: трансакции од Русија во Германија</span><span class="news-arrow" aria-hidden="true"></span></a></li>
+            <li class="news-item"><a href="/staging/mk/aktuelles/vorladung-polizei-staatsanwaltschaft/"><span class="news-meta">24 јуни 2025 г. · Казнено право</span><span class="news-title">Покана од полицијата или јавното обвинителство — што да правам?</span><span class="news-excerpt">Широко е распространето мислењето дека осомничениот мора да се одзове на покана од полицијата и дека молчењето или неодењето на распит може да му наштети во постапката. Всушност, е токму спротивното.</span><span class="news-arrow" aria-hidden="true"></span></a></li>
+            <li class="news-item"><a href="/staging/mk/aktuelles/transaktionen-russland-deutschland/"><span class="news-meta">9 април 2025 г. · Стопанско право</span><span class="news-title">Комплајанс и актуелна правна состојба: трансакции од Русија во Германија</span><span class="news-excerpt">Плаќањата и паричните трансфери од и кон Русија не се забранети начелно, но трансакциите поврзани со санкционирани лица или институции се забранети.</span><span class="news-arrow" aria-hidden="true"></span></a></li>
             <!-- NEWS:END -->
           </ol>
           <a class="text-link rv" href="/staging/mk/aktuelles/" data-i18n="news.seeAll">Сите објави</a>
@@ -335,13 +361,13 @@
       </section>
 
       <!-- 7 — Kontakt + footer share the last screen. -->
-      <section class="sec snap dark" id="kontakt">
+      <section class="sec snap dark" id="kontakt" data-theme="dark">
         <div class="wrap contact">
           <h2 class="label rv" data-i18n="contact.eyebrow">Контакт</h2>
           <div class="contact-grid rv">
             <div class="contact-col">
               <p class="contact-k" data-i18n="contact.office">Канцеларија</p>
-              <p>Shalumov &amp; Partner<br />Rechtsanwälte PartG</p>
+              <p class="contact-name">Shalumov &amp; Partner<br />Rechtsanwälte PartG</p>
               <p>Görresstraße 24<br />80798 München<br /><span data-i18n="contact.country">Германија</span></p>
             </div>
             <div class="contact-col">
@@ -406,13 +432,14 @@
               <p class="ftr-links"><a href="#impressum" data-impressum data-i18n="footer.impressum">Импресум</a><a href="/staging/datenschutz.html" data-i18n="footer.privacy">Заштита на податоците</a></p>
             </div>
           </div>
+          <div class="ftr-mark" aria-hidden="true"><svg viewBox="0 -3 1115 41" focusable="false"><text x="0" y="73" font-size="100" textLength="1115" lengthAdjust="spacingAndGlyphs">SHALUMOV &amp; PARTNER</text></svg></div>
         </footer>
         <!-- FOOTER:END -->
       </section>
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/staging/js/main.js?v=9" defer></script>
+    <script src="/staging/js/main.js?v=12" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>

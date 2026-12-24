@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title data-i18n-title="meta.title">Shalumov &amp; Partner | Адвокатская канцелярия в Мюнхене, консультация на русском языке</title>
     <meta name="description" data-i18n-meta="meta.description" content="Адвокатская канцелярия Shalumov &amp; Partner в Мюнхене. Юридическая консультация на русском языке для клиентов по всей Германии." />
-    <meta name="theme-color" content="#F3EEE6" />
+    <meta name="theme-color" content="#211915" id="theme-color" />
     <meta name="robots" content="noindex, nofollow" />
     <link rel="canonical" id="canonical-link" href="https://shalumov-partner.de/ru/" />
     <link rel="alternate" hreflang="de" href="https://shalumov-partner.de/" />
@@ -31,7 +31,7 @@
     <link rel="manifest" href="/staging/site.webmanifest?v=3" />
     <link rel="preload" href="/staging/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/staging/css/fonts.css?v=4" />
-    <link rel="stylesheet" href="/staging/css/styles.css?v=10" />
+    <link rel="stylesheet" href="/staging/css/styles.css?v=16" />
     <script>document.documentElement.classList.add("js");</script>
 
     <script type="application/ld+json">
@@ -72,7 +72,7 @@
     <header class="hdr" id="hdr">
       <div class="hdr-in">
         <a class="brand" href="/staging/ru/" data-home-link aria-label="Shalumov &amp; Partner">
-          <img src="/staging/assets/Dash_Logo.png" alt="Shalumov &amp; Partner" width="2431" height="169" />
+          <img class="brand-dark" src="/staging/assets/Dash_Logo.png" alt="Shalumov &amp; Partner" width="2431" height="169" /><img class="brand-light" src="/staging/assets/logo-light.png" alt="" width="2431" height="169" aria-hidden="true" />
         </a>
 
         <nav class="nav" id="nav" aria-label="Navigation">
@@ -107,7 +107,7 @@
 
     <main id="main">
       <!-- 1 — First screen: the image, the claim, nothing else. -->
-      <section class="hero snap" id="top">
+      <section class="hero snap" id="top" data-theme="clear">
         <div class="hero-media" aria-hidden="true">
           <img class="hero-img" src="/staging/assets/court-building-2070.webp" srcset="/staging/assets/court-building-1280.webp 1280w, /staging/assets/court-building-2070.webp 2070w" sizes="(max-aspect-ratio: 3/2) 150vh, 100vw" alt="" width="2070" height="1380" fetchpriority="high" decoding="async" />
         </div>
@@ -119,71 +119,90 @@
       </section>
 
       <!-- 2 — Fokus + languages -->
-      <section class="sec snap" id="kanzlei">
+      <section class="sec snap dark" id="kanzlei" data-theme="dark">
         <div class="wrap">
           <h2 class="label rv" data-i18n="fokus.eyebrow">Фокус</h2>
-          <p class="lede rv" data-i18n="fokus.lead">Даниил Шалумов, русскоязычный адвокат в Мюнхене и партнёр адвокатской канцелярии Shalumov &amp; Partner. Он оказывает юридическую помощь русскоязычным клиентам по всей Германии и специализируется на уголовном, гражданском и корпоративном праве. Если вам необходим русский адвокат в Германии для защиты ваших интересов в суде или получения юридической консультации, вы можете обратиться к нам за профессиональной поддержкой.</p>
+          <div class="lede rv" data-words>
+            <p data-i18n="fokus.lead">Даниил Шалумов, русскоязычный адвокат в Мюнхене и партнёр адвокатской канцелярии Shalumov &amp; Partner.</p>
+            <p data-i18n="fokus.lead2">Он оказывает юридическую помощь русскоязычным клиентам по всей Германии и специализируется на уголовном, гражданском и корпоративном праве. Если вам необходим русский адвокат в Германии для защиты ваших интересов в суде или получения юридической консультации, вы можете обратиться к нам за профессиональной поддержкой.</p>
+          </div>
           <div class="langs rv">
             <p class="label label-sm" data-i18n="foreign.languagesLabel">Языки консультации</p>
             <ul class="lang-names">
-              <li lang="de">Deutsch</li>
-              <li lang="en">English</li>
-              <li lang="ru">Русский</li>
-              <li lang="uk">Українська</li>
-              <li lang="bg">Български</li>
-              <li lang="mk">Македонски</li>
+              <li lang="de"><span class="ln-full">Deutsch</span><span class="ln-code" aria-hidden="true">DE</span></li>
+              <li lang="en"><span class="ln-full">English</span><span class="ln-code" aria-hidden="true">EN</span></li>
+              <li lang="ru"><span class="ln-full">Русский</span><span class="ln-code" aria-hidden="true">RU</span></li>
+              <li lang="uk"><span class="ln-full">Українська</span><span class="ln-code" aria-hidden="true">UA</span></li>
+              <li lang="bg"><span class="ln-full">Български</span><span class="ln-code" aria-hidden="true">BG</span></li>
+              <li lang="mk"><span class="ln-full">Македонски</span><span class="ln-code" aria-hidden="true">MK</span></li>
             </ul>
             <p class="note" data-i18n="foreign.note">Переписка и первичная консультация возможны на выбранном языке. Для других языковых регионов мы привлекаем международную сеть специалистов.</p>
           </div>
         </div>
       </section>
 
-      <!-- 3 — Rechtsgebiete: on desktops the six texts in three columns; phones
-           and tablets show an index of the titles, a tap opens the text. -->
-      <section class="sec snap" id="rechtsgebiete">
+      <!-- 3 — Rechtsgebiete: an index of the six titles. Phones and tablets open the text
+           in a sheet; from 1024px it shows in the panel beside the index. -->
+      <section class="sec snap" id="rechtsgebiete" data-theme="light">
         <div class="wrap">
           <h2 class="label rv" data-i18n="services.eyebrow">Области права</h2>
           <div class="areas rv" data-areas>
           <ol class="area-index">
-            <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">Общее уголовное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-2" aria-controls="area-2"><span class="num" aria-hidden="true">02</span><span class="area-name" data-i18n="services.a2.title">Экономическое уголовное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-3" aria-controls="area-3"><span class="num" aria-hidden="true">03</span><span class="area-name" data-i18n="services.a3.title">Торговое и корпоративное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-4" aria-controls="area-4"><span class="num" aria-hidden="true">04</span><span class="area-name" data-i18n="services.a4.title">Исполнительное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-5" aria-controls="area-5"><span class="num" aria-hidden="true">05</span><span class="area-name" data-i18n="services.a5.title">Право несостоятельности и санации</span><span class="area-plus" aria-hidden="true"></span></button></li>
-            <li><button class="area-tab" type="button" id="area-tab-6" aria-controls="area-6"><span class="num" aria-hidden="true">06</span><span class="area-name" data-i18n="services.a6.title">Гражданское и договорное право</span><span class="area-plus" aria-hidden="true"></span></button></li>
+            <li><button class="area-tab" type="button" id="area-tab-1" aria-controls="area-1"><span class="num" aria-hidden="true">01</span><span class="area-name" data-i18n="services.a1.title">Общее уголовное право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-1" aria-labelledby="area-tab-1">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">01</span>
+                  <h3 class="area-title" data-i18n="services.a1.title">Общее уголовное право</h3>
+                  <p data-i18n="services.a1.body">В сфере уголовного права мы осуществляем последовательную и настойчивую защиту на всех этапах — от предварительного следствия до главного судебного разбирательства. Мы представляем интересы доверителей, в частности, по делам о причинении вреда здоровью, мошенничестве, краже, грабеже, угрозах, принуждении, преступлениях против половой неприкосновенности и преступлениях, связанных с наркотиками по Закону об обороте наркотических средств (BtMG), по уголовным делам в сфере дорожного движения, а также при обысках и вопросах содержания под стражей. На каждом этапе процесса в центре внимания находятся Ваши права — мы обеспечиваем чёткую, стратегически обоснованную и устойчивую защиту.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-2" aria-controls="area-2"><span class="num" aria-hidden="true">02</span><span class="area-name" data-i18n="services.a2.title">Экономическое уголовное право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-2" aria-labelledby="area-tab-2">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">02</span>
+                  <h3 class="area-title" data-i18n="services.a2.title">Экономическое уголовное право</h3>
+                  <p data-i18n="services.a2.body">В экономическом уголовном праве решающее значение имеют точный анализ материалов дела и глубокое понимание экономических взаимосвязей. Мы представляем интересы доверителей по делам о мошенничестве, злоупотреблении доверием, уклонении от уплаты налогов, отмывании денег, в сфере уголовного банкротного права, а также в сложных расследованиях в отношении руководителей и топ-менеджеров. Наши адвокаты обладают выраженной экономической компетенцией и опытом работы в ведущих юридических фирмах экономического профиля, что позволяет своевременно предотвращать уголовно-правовые риски и разрабатывать чётко структурированную, продуманную с экономической точки зрения стратегию защиты.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-3" aria-controls="area-3"><span class="num" aria-hidden="true">03</span><span class="area-name" data-i18n="services.a3.title">Торговое и корпоративное право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-3" aria-labelledby="area-tab-3">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">03</span>
+                  <h3 class="area-title" data-i18n="services.a3.title">Торговое и корпоративное право</h3>
+                  <p data-i18n="services.a3.body">В сфере хозяйственного права мы консультируем и представляем интересы предприятий, участников обществ и учредителей, глубоко понимая логику предпринимательской деятельности. Наши приоритетные направления — корпоративное право, создание предприятий, а также текущее юридическое сопровождение компаний. Мы сочетаем юридическую точность с экономическим мышлением и разрабатываем практичные и индивидуально выстроенные решения для Вашего бизнеса.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-4" aria-controls="area-4"><span class="num" aria-hidden="true">04</span><span class="area-name" data-i18n="services.a4.title">Исполнительное право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-4" aria-labelledby="area-tab-4">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">04</span>
+                  <h3 class="area-title" data-i18n="services.a4.title">Исполнительное право</h3>
+                  <p data-i18n="services.a4.body">В сфере исполнительного права мы оказываем поддержку кредиторам и должникам в эффективном взыскании и защите от денежных требований в рамках принудительного исполнения. Мы проводим проверку и осуществляем меры принудительного взыскания, последовательно реализуем требования, подтверждённые исполнительным документом, и защищаем от недопустимых исполнительных действий.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-5" aria-controls="area-5"><span class="num" aria-hidden="true">05</span><span class="area-name" data-i18n="services.a5.title">Право несостоятельности и санации</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-5" aria-labelledby="area-tab-5">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">05</span>
+                  <h3 class="area-title" data-i18n="services.a5.title">Право несостоятельности и санации</h3>
+                  <p data-i18n="services.a5.body">В области права несостоятельности и санации мы сопровождаем предпринимателей и частных лиц в исключительных экономических ситуациях при правовой и структурной реорганизации. Мы представляем интересы в процедурах банкротства, разрабатываем внесудебные решения по урегулированию задолженности и санации и создаём юридически надёжную основу для нового экономического старта.</p>
+                </div>
+              </article>
+            </li>
+            <li><button class="area-tab" type="button" id="area-tab-6" aria-controls="area-6"><span class="num" aria-hidden="true">06</span><span class="area-name" data-i18n="services.a6.title">Гражданское и договорное право</span><span class="area-plus" aria-hidden="true"></span></button>
+              <article class="area" id="area-6" aria-labelledby="area-tab-6">
+                <div class="area-in">
+                  <span class="num" aria-hidden="true">06</span>
+                  <h3 class="area-title" data-i18n="services.a6.title">Гражданское и договорное право</h3>
+                  <p data-i18n="services.a6.body">В сфере общего гражданского и договорного права мы консультируем и представляем интересы доверителей по всем вопросам обязательственного права. Мы проверяем, разрабатываем и оптимизируем договоры с точки зрения юридической устойчивости, экономических рисков и чёткой исполнимости Ваших требований.</p>
+                </div>
+              </article>
+            </li>
           </ol>
-          <div class="area-panels">
-            <article class="area" id="area-1" aria-labelledby="area-tab-1">
-              <span class="num" aria-hidden="true">01</span>
-              <h3 class="area-title" data-i18n="services.a1.title">Общее уголовное право</h3>
-              <p data-i18n="services.a1.body">В сфере уголовного права мы осуществляем последовательную и настойчивую защиту на всех этапах — от предварительного следствия до главного судебного разбирательства. Мы представляем интересы доверителей, в частности, по делам о причинении вреда здоровью, мошенничестве, краже, грабеже, угрозах, принуждении, преступлениях против половой неприкосновенности и преступлениях, связанных с наркотиками по Закону об обороте наркотических средств (BtMG), по уголовным делам в сфере дорожного движения, а также при обысках и вопросах содержания под стражей. На каждом этапе процесса в центре внимания находятся Ваши права — мы обеспечиваем чёткую, стратегически обоснованную и устойчивую защиту.</p>
-            </article>
-            <article class="area" id="area-2" aria-labelledby="area-tab-2">
-              <span class="num" aria-hidden="true">02</span>
-              <h3 class="area-title" data-i18n="services.a2.title">Экономическое уголовное право</h3>
-              <p data-i18n="services.a2.body">В экономическом уголовном праве решающее значение имеют точный анализ материалов дела и глубокое понимание экономических взаимосвязей. Мы представляем интересы доверителей по делам о мошенничестве, злоупотреблении доверием, уклонении от уплаты налогов, отмывании денег, в сфере уголовного банкротного права, а также в сложных расследованиях в отношении руководителей и топ-менеджеров. Наши адвокаты обладают выраженной экономической компетенцией и опытом работы в ведущих юридических фирмах экономического профиля, что позволяет своевременно предотвращать уголовно-правовые риски и разрабатывать чётко структурированную, продуманную с экономической точки зрения стратегию защиты.</p>
-            </article>
-            <article class="area" id="area-3" aria-labelledby="area-tab-3">
-              <span class="num" aria-hidden="true">03</span>
-              <h3 class="area-title" data-i18n="services.a3.title">Торговое и корпоративное право</h3>
-              <p data-i18n="services.a3.body">В сфере хозяйственного права мы консультируем и представляем интересы предприятий, участников обществ и учредителей, глубоко понимая логику предпринимательской деятельности. Наши приоритетные направления — корпоративное право, создание предприятий, а также текущее юридическое сопровождение компаний. Мы сочетаем юридическую точность с экономическим мышлением и разрабатываем практичные и индивидуально выстроенные решения для Вашего бизнеса.</p>
-            </article>
-            <article class="area" id="area-4" aria-labelledby="area-tab-4">
-              <span class="num" aria-hidden="true">04</span>
-              <h3 class="area-title" data-i18n="services.a4.title">Исполнительное право</h3>
-              <p data-i18n="services.a4.body">В сфере исполнительного права мы оказываем поддержку кредиторам и должникам в эффективном взыскании и защите от денежных требований в рамках принудительного исполнения. Мы проводим проверку и осуществляем меры принудительного взыскания, последовательно реализуем требования, подтверждённые исполнительным документом, и защищаем от недопустимых исполнительных действий.</p>
-            </article>
-            <article class="area" id="area-5" aria-labelledby="area-tab-5">
-              <span class="num" aria-hidden="true">05</span>
-              <h3 class="area-title" data-i18n="services.a5.title">Право несостоятельности и санации</h3>
-              <p data-i18n="services.a5.body">В области права несостоятельности и санации мы сопровождаем предпринимателей и частных лиц в исключительных экономических ситуациях при правовой и структурной реорганизации. Мы представляем интересы в процедурах банкротства, разрабатываем внесудебные решения по урегулированию задолженности и санации и создаём юридически надёжную основу для нового экономического старта.</p>
-            </article>
-            <article class="area" id="area-6" aria-labelledby="area-tab-6">
-              <span class="num" aria-hidden="true">06</span>
-              <h3 class="area-title" data-i18n="services.a6.title">Гражданское и договорное право</h3>
-              <p data-i18n="services.a6.body">В сфере общего гражданского и договорного права мы консультируем и представляем интересы доверителей по всем вопросам обязательственного права. Мы проверяем, разрабатываем и оптимизируем договоры с точки зрения юридической устойчивости, экономических рисков и чёткой исполнимости Ваших требований.</p>
-            </article>
-          </div>
           </div>
         </div>
         <dialog class="sheet area-sheet" id="area-sheet" aria-labelledby="area-sheet-t">
@@ -193,39 +212,45 @@
           </div>
         </dialog>
       </section>
-
       <!-- 4 — Anwälte. Andrii Krasovytskyi: wording is the client's legally reviewed
            text (Website_Texte_Andrii_Krasovytskyi_Endfassung.docx). Never "RA",
            "Rechtsanwalt" or "Partner" for him; "Of Counsel" only together with
            "für ukrainisches Recht"; the registration notice stays visible right
            under his name; his profile links to his Impressum block. -->
-      <section class="sec snap" id="anwaelte">
+      <section class="sec snap dark" id="anwaelte" data-theme="dark" data-theme-snap="clear">
         <div class="wrap">
           <h2 class="label rv" data-i18n="nav.lawyers">Адвокаты</h2>
           <div class="team rv">
             <article class="person" id="daniil-shalumov">
-              <figure class="person-photo"><img src="/staging/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name" data-i18n="lawyers.shalumov.name">RA Daniil Shalumov</h3>
-              <p class="person-role" data-i18n="lawyers.shalumov.position">Партнёр</p>
-              <p class="person-meta" data-i18n="lawyers.shalumov.meta">Уголовное право · Экономическое уголовное право · Корпоративное право · немецкий / английский / русский</p>
-              <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Подробнее</span></button>
+              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/staging/assets/team-shalumov-phone.webp" width="960" height="1680" /><img src="/staging/assets/team-shalumov.webp" alt="Daniil Shalumov" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
+              <div class="person-body">
+                <h3 class="person-name" data-i18n="lawyers.shalumov.name">RA Daniil Shalumov</h3>
+                <p class="person-role" data-i18n="lawyers.shalumov.position">Партнёр</p>
+                <p class="person-meta" data-i18n="lawyers.shalumov.meta">Уголовное право · Экономическое уголовное право · Корпоративное право · немецкий / английский / русский</p>
+                <button class="more-btn" type="button" data-open="bio-shalumov"><span data-i18n="services.more">Подробнее</span></button>
+              </div>
             </article>
             <article class="person" id="davor-berov">
-              <figure class="person-photo"><img src="/staging/assets/team-berov.webp" alt="Davor Berov" width="960" height="1440" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name" data-i18n="lawyers.berov.name">RA Davor Berov</h3>
-              <p class="person-role" data-i18n="lawyers.berov.position">Партнёр</p>
-              <p class="person-meta" data-i18n="lawyers.berov.meta">Миграционное право · Трудовое право · Семейное право · болгарский / македонский / немецкий / английский</p>
-              <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Подробнее</span></button>
+              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/staging/assets/team-berov-phone.webp" width="960" height="1680" /><img src="/staging/assets/team-berov.webp" alt="Davor Berov" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
+              <div class="person-body">
+                <h3 class="person-name" data-i18n="lawyers.berov.name">RA Davor Berov</h3>
+                <p class="person-role" data-i18n="lawyers.berov.position">Партнёр</p>
+                <p class="person-meta" data-i18n="lawyers.berov.meta">Миграционное право · Трудовое право · Семейное право · болгарский / македонский / немецкий / английский</p>
+                <button class="more-btn" type="button" data-open="bio-berov"><span data-i18n="services.more">Подробнее</span></button>
+              </div>
             </article>
             <article class="person" id="andrii-krasovytskyi">
-              <figure class="person-photo"><img src="/staging/assets/team-krasovytskyi.webp" alt="Andrii Krasovytskyi" width="960" height="1440" loading="lazy" decoding="async" /></figure>
-              <h3 class="person-name">Andrii Krasovytskyi</h3>
-              <p class="person-role" data-i18n="ofcounsel.title">Of Counsel по украинскому праву</p>
-              <p class="person-note" data-i18n="foreign.andrii.note">Андрий Красовицкий является украинским адвокатом и зарегистрирован Федеральным ведомством юстиции Германии согласно § 10 абз. 1 предл. 1 № 3 RDG для оказания юридических услуг по украинскому праву. Он не имеет статуса немецкого Rechtsanwalt.</p>
-              <p class="person-meta" data-i18n="foreign.andrii.meta">Украинское семейное, гражданское и уголовное право · Украинский / Русский / Немецкий</p>
-              <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Подробнее</span></button>
+              <figure class="person-photo"><picture><source media="(max-width: 719px) and (min-height: 500px), (min-width: 1024px)" srcset="/staging/assets/team-krasovytskyi-phone.webp?v=2" width="960" height="1680" /><img src="/staging/assets/team-krasovytskyi.webp?v=2" alt="Andrii Krasovytskyi" width="960" height="1440" loading="lazy" decoding="async" /></picture></figure>
+              <div class="person-body">
+                <h3 class="person-name">Andrii Krasovytskyi</h3>
+                <p class="person-role" data-i18n="ofcounsel.title">Of Counsel по украинскому праву</p>
+                <p class="person-note" data-i18n="foreign.andrii.note">Андрий Красовицкий является украинским адвокатом и зарегистрирован Федеральным ведомством юстиции Германии согласно § 10 абз. 1 предл. 1 № 3 RDG для оказания юридических услуг по украинскому праву. Он не имеет статуса немецкого Rechtsanwalt.</p>
+                <p class="person-meta" data-i18n="foreign.andrii.meta">Украинское семейное, гражданское и уголовное право · Украинский / Русский / Немецкий</p>
+                <button class="more-btn" type="button" data-open="bio-krasovytskyi"><span data-i18n="services.more">Подробнее</span></button>
+              </div>
             </article>
           </div>
+          <p class="team-note rv" data-i18n="foreign.andrii.note">Андрий Красовицкий является украинским адвокатом и зарегистрирован Федеральным ведомством юстиции Германии согласно § 10 абз. 1 предл. 1 № 3 RDG для оказания юридических услуг по украинскому праву. Он не имеет статуса немецкого Rechtsanwalt.</p>
         </div>
 
         <dialog class="sheet" id="bio-shalumov" aria-labelledby="bio-shalumov-t">
@@ -294,11 +319,12 @@
 
       <!-- 5 — Bewertungen: Google left, anwalt.de right, same structure for both.
            Rendered at build time from content/reviews.json (see README). -->
-      <section class="sec snap dark" id="bewertungen">
+      <section class="sec snap dark" id="bewertungen" data-theme="dark">
         <div class="wrap">
           <h2 class="label rv" data-i18n="reviews.eyebrow">Отзывы</h2>
-          <div class="rv">
-          <!-- REVIEWS_SUM:START --><div class="rv-summary"><div class="rv-platform"><p class="pf-name">Google</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 из 5 звёзд">★★★★★</span></p><p class="pf-count">12 отзывов</p></div><div class="rv-platform"><p class="pf-name">anwalt.de</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 из 5 звёзд">★★★★★</span></p><p class="pf-count">23 отзыва</p></div></div><!-- REVIEWS_SUM:END -->
+          <div class="rv-grid rv">
+          <!-- REVIEWS_SUM:START --><div class="rv-summary"><div class="rv-platform"><p class="pf-name">Google</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 из 5 звёзд">★★★★★</span></p><a class="pf-count" href="https://www.google.com/maps/search/?api=1&amp;query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&amp;query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" target="_blank" rel="noopener noreferrer nofollow">12 отзывов <span aria-hidden="true">↗</span></a></div><div class="rv-platform"><p class="pf-name">anwalt.de</p><p class="pf-line"><span class="pf-score">5,0</span><span class="stars" role="img" aria-label="5 из 5 звёзд">★★★★★</span></p><a class="pf-count" href="https://www.anwalt.de/shalumov--partner/bewertungen" target="_blank" rel="noopener noreferrer nofollow">23 отзыва <span aria-hidden="true">↗</span></a></div></div><!-- REVIEWS_SUM:END -->
+          <div class="rv-main">
           <div class="rail rail-reviews" data-rail tabindex="0" aria-label="Отзывы" data-i18n-attr="aria-label:reviews.eyebrow">
             <!-- REVIEWS:START -->
             <blockquote class="quote"><p>Очень хорошая и предельно быстрая работа. Господин Шалумов подготовил для меня точное и по-настоящему полезное письменное заключение. Всё оформление прошло без сложностей и было очень клиентоориентированным. Однозначно рекомендую!</p><footer><span class="quote-author">Tobias Weber</span><span class="quote-src">Google · Перевод</span></footer></blockquote>
@@ -314,20 +340,20 @@
             <button class="rail-btn rail-prev" type="button" data-rail-prev aria-label="Назад" data-i18n-attr="aria-label:a11y.prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
             <button class="rail-btn rail-next" type="button" data-rail-next aria-label="Далее" data-i18n-attr="aria-label:a11y.next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </div>
-          <!-- REVIEWS_LINKS:START --><p class="rv-links"><span>Все отзывы</span><a class="text-link" href="https://www.google.com/maps/search/?api=1&amp;query=Shalumov%20und%20Partner%20Rechtsanw%C3%A4lte%20G%C3%B6rresstra%C3%9Fe%2024%2080798%20M%C3%BCnchen&amp;query_place_id=ChIJWWOQxzF1nkcR0bIaFYqdRcc" target="_blank" rel="noopener noreferrer nofollow">Google ↗</a><a class="text-link" href="https://www.anwalt.de/shalumov--partner/bewertungen" target="_blank" rel="noopener noreferrer nofollow">anwalt.de ↗</a></p><!-- REVIEWS_LINKS:END -->
+          </div>
           </div>
         </div>
       </section>
 
       <!-- 6 — Aktuelles: the three latest articles, rendered at build time. -->
-      <section class="sec snap" id="aktuelles">
+      <section class="sec snap" id="aktuelles" data-theme="light">
         <div class="wrap">
           <h2 class="label rv" data-i18n="news.eyebrow">Новости</h2>
           <ol class="news-list rv">
             <!-- NEWS:START -->
             <li class="news-item news-lead"><a href="/staging/ru/aktuelles/strafbarkeitsrisiken-insolvenz/"><span class="news-meta">10 июля 2025 г. · Хозяйственное право</span><span class="news-title">Риски уголовной ответственности при банкротстве</span><span class="news-excerpt">Несостоятельность — деликатная тема, к которой директорам юридического лица или хозяйственного общества (в частности, UG, GmbH, GmbH &amp; Co. KG, AG и т. д.) не стоит относиться легкомысленно. Кто реагирует слишком поздно или не реагирует вовсе, рискует не только экономическим крахом, но и личной ответственностью, а также уголовными последствиями.</span><span class="news-arrow" aria-hidden="true"></span></a></li>
-            <li class="news-item"><a href="/staging/ru/aktuelles/vorladung-polizei-staatsanwaltschaft/"><span class="news-meta">24 июня 2025 г. · Уголовное право</span><span class="news-title">Вызов в полицию или прокуратуру — что делать?</span><span class="news-arrow" aria-hidden="true"></span></a></li>
-            <li class="news-item"><a href="/staging/ru/aktuelles/transaktionen-russland-deutschland/"><span class="news-meta">9 апреля 2025 г. · Хозяйственное право</span><span class="news-title">Комплаенс и текущее правовое положение: транзакции из России в Германию</span><span class="news-arrow" aria-hidden="true"></span></a></li>
+            <li class="news-item"><a href="/staging/ru/aktuelles/vorladung-polizei-staatsanwaltschaft/"><span class="news-meta">24 июня 2025 г. · Уголовное право</span><span class="news-title">Вызов в полицию или прокуратуру — что делать?</span><span class="news-excerpt">Широко распространено мнение, что подозреваемый обязан явиться по вызову полиции, а молчание или неявка на допрос могут навредить ему в деле. На самом деле всё ровно наоборот.</span><span class="news-arrow" aria-hidden="true"></span></a></li>
+            <li class="news-item"><a href="/staging/ru/aktuelles/transaktionen-russland-deutschland/"><span class="news-meta">9 апреля 2025 г. · Хозяйственное право</span><span class="news-title">Комплаенс и текущее правовое положение: транзакции из России в Германию</span><span class="news-excerpt">Платежи и денежные переводы в Россию и из России в принципе не запрещены, однако транзакции, связанные с лицами или организациями под санкциями, запрещены.</span><span class="news-arrow" aria-hidden="true"></span></a></li>
             <!-- NEWS:END -->
           </ol>
           <a class="text-link rv" href="/staging/ru/aktuelles/" data-i18n="news.seeAll">Все публикации</a>
@@ -335,13 +361,13 @@
       </section>
 
       <!-- 7 — Kontakt + footer share the last screen. -->
-      <section class="sec snap dark" id="kontakt">
+      <section class="sec snap dark" id="kontakt" data-theme="dark">
         <div class="wrap contact">
           <h2 class="label rv" data-i18n="contact.eyebrow">Контакты</h2>
           <div class="contact-grid rv">
             <div class="contact-col">
               <p class="contact-k" data-i18n="contact.office">Бюро</p>
-              <p>Shalumov &amp; Partner<br />Rechtsanwälte PartG</p>
+              <p class="contact-name">Shalumov &amp; Partner<br />Rechtsanwälte PartG</p>
               <p>Görresstraße 24<br />80798 München<br /><span data-i18n="contact.country">Германия</span></p>
             </div>
             <div class="contact-col">
@@ -406,13 +432,14 @@
               <p class="ftr-links"><a href="#impressum" data-impressum data-i18n="footer.impressum">Выходные данные</a><a href="/staging/datenschutz.html" data-i18n="footer.privacy">Защита данных</a></p>
             </div>
           </div>
+          <div class="ftr-mark" aria-hidden="true"><svg viewBox="0 -3 1115 41" focusable="false"><text x="0" y="73" font-size="100" textLength="1115" lengthAdjust="spacingAndGlyphs">SHALUMOV &amp; PARTNER</text></svg></div>
         </footer>
         <!-- FOOTER:END -->
       </section>
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/staging/js/main.js?v=9" defer></script>
+    <script src="/staging/js/main.js?v=12" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>
