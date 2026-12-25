@@ -107,7 +107,7 @@ h1, h2, h3, h4, p, figure, blockquote { margin: 0; }
 p, h1, h2, h3, h4, li { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
 img { max-width: 100%; }
 /* Headings break only at real word boundaries. */
-.hero-title, .area-title, .area-name, .person-name, .sheet-title, .news-title, .post-title, .pf-name, .nav-list a, .fokus-intro, .pillar-name, .quote p { hyphens: manual; -webkit-hyphens: manual; }
+.hero-title, .area-title, .area-name, .person-name, .sheet-title, .news-title, .post-title, .pf-name, .nav-list a, .fokus-intro, .fl-name, .fokus-facts li, .quote p { hyphens: manual; -webkit-hyphens: manual; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
@@ -397,46 +397,39 @@ button { font: inherit; color: inherit; }
 .dark :focus-visible { outline-color: var(--gold); }
 .dark ::selection { background: rgba(243, 238, 230, 0.25); }
 
-/* ---------- Fokus: three columns for the three main fields ----------
-   One line on the firm, then the three fields as columns standing on a
-   gold line (the motif of the opening screen), four short facts, the six
-   languages. --fk is the size factor of this section: main.js may lower
-   it on its own when a long translation needs room (--fit-lead). */
+/* ---------- Fokus: the three main fields set large ----------
+   One quiet line on the firm, then the three fields as the large type of
+   the section, each on a gold hairline with its Roman numeral, four short
+   facts in a grid, the six languages. --fk is the size factor of this
+   section: main.js may lower it when a long translation needs room
+   (--fit-lead). */
 #kanzlei { --fk: var(--fit-lead, var(--fit)); }
 .fokus-intro {
-  max-width: 21em; margin-bottom: clamp(20px, 3.2vh, 40px);
-  font-size: calc(clamp(1.3rem, 1rem + 1.2vw, 2rem) * var(--fk)); font-weight: 300; line-height: 1.22; letter-spacing: -0.015em;
+  max-width: 24em; margin-bottom: clamp(18px, 3vh, 36px);
+  font-size: calc(clamp(1.0625rem, 0.95rem + 0.6vw, 1.375rem) * var(--fk)); font-weight: 300; line-height: 1.4; letter-spacing: -0.01em;
+  color: rgba(243, 238, 230, 0.82);
 }
-.pillars { margin: 0; padding: 0; list-style: none; }
-.pillar { --art-h: calc(5rem * var(--fk)); display: flex; align-items: center; gap: clamp(16px, 4.5vw, 28px); }
-.pillar + .pillar { margin-top: clamp(14px, 2.4vh, 26px); }
-/* The numerals I, II and III drawn as columns in gold line: one, two and
-   three shafts under one capital, on one base. The box is as wide as the
-   III, so the three names start at the same line. */
-.pillar-art { flex: none; width: calc(var(--art-h) * 0.6); height: var(--art-h); overflow: visible; }
-.pillar-art path { fill: none; stroke: var(--gold); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.pillar-art .pa-flutes { stroke-opacity: 0.5; }
-.pillar-name { font-size: calc(clamp(1.35rem, 1.05rem + 1.3vw, 2rem) * var(--fk)); font-weight: 300; line-height: 1.15; letter-spacing: -0.02em; }
-/* The four facts run on as one line of text, broken only between facts,
-   each after a small gold diamond. */
+.focus-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid rgba(191, 165, 122, 0.38); }
+.focus-list li {
+  display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: baseline;
+  padding: calc(clamp(14px, 2.3vh, 24px) * var(--fk)) 0; border-top: 1px solid rgba(191, 165, 122, 0.38);
+}
+.fl-num { font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.12em; color: var(--gold); }
+/* As large as the width and height allow: "Wirtschaftsstrafrecht" stays
+   on one line on every phone from 360px. */
+.fl-name { font-size: calc(max(1.375rem, min(8.2vw, 4.6vh, 2.5rem)) * var(--fk)); font-weight: 300; line-height: 1.12; letter-spacing: -0.025em; }
+/* The four facts in two columns, each under a short gold line. */
 .fokus-facts {
-  margin: clamp(18px, 3vh, 32px) 0 0; padding: 0; list-style: none;
-  font-size: 0.8125rem; line-height: 1.7; color: rgba(243, 238, 230, 0.8);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(14px * var(--fk)) 20px;
+  margin: calc(clamp(18px, 3vh, 32px) * var(--fk)) 0 0; padding: 0; list-style: none;
+  font-size: var(--t-small); line-height: 1.4; color: rgba(243, 238, 230, 0.78);
 }
-@media (min-width: 720px) { .fokus-facts { font-size: var(--t-small); } }
-.fokus-facts li { display: inline; white-space: nowrap; }
-.fokus-facts li:not(:last-child) { margin-right: 0.8em; }
-.fokus-facts li::before {
-  content: ""; display: inline-block; width: 5px; height: 5px; margin-right: 0.6em; vertical-align: 0.2em;
-  background: var(--gold); transform: rotate(45deg);
-}
-/* From 720px the three stand side by side, each name under its columns. */
+.fokus-facts li::before { content: ""; display: block; width: 18px; height: 1px; margin-bottom: 8px; background: var(--gold); }
 @media (min-width: 720px) {
-  .pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(16px, 3vw, 4rem); align-items: start; }
-  .pillar { --art-h: clamp(8rem, 19vh, 15rem); flex-direction: column; gap: clamp(1.25rem, 2.2vw, 2.25rem); text-align: center; }
-  .pillar + .pillar { margin-top: 0; }
-  .pillar-art { width: auto; }
-}
+  .fokus-intro { font-size: calc(clamp(1.375rem, 0.8rem + 1.2vw, 1.75rem) * var(--fk)); line-height: 1.3; }
+  .focus-list li { grid-template-columns: 4rem minmax(0, 1fr); }
+  .fl-name { font-size: calc(min(6vw, 4.6vh, 3.5rem) * var(--fk)); }
+  .fokus-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); font-size: var(--t-body); }
 }
 .langs { margin-top: clamp(30px, 5vw, 64px); }
 /* Six columns of equal width, each with a hairline on its left: the code
@@ -632,20 +625,28 @@ a.pf-count:hover { color: var(--paper); text-decoration-color: currentColor; }
 .tag { display: inline-block; margin-left: 10px; padding: 1px 6px; border: 1px solid currentColor; color: var(--red); font-size: var(--t-label); letter-spacing: 0.12em; vertical-align: 1px; }
 .news-empty { padding: 20px 0; color: var(--stingray); }
 
-/* ---------- Kontakt: the number as the large line ---------- */
+/* ---------- Kontakt: telephone, mobile and e-mail as three equal rows ---------- */
 .contact-k { margin-bottom: 10px; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
-.tel-big {
-  display: block; width: max-content; max-width: 100%;
-  font-size: var(--t-tel); font-weight: 200; line-height: 1.04; letter-spacing: -0.035em; white-space: nowrap;
-  color: var(--paper); transition: color 0.3s var(--ease);
+.channels { margin: 0; }
+.channel { padding: calc(14px * var(--fit)) 0; border-top: 1px solid rgba(243, 238, 230, 0.16); }
+.channel:first-child { padding-top: 0; border-top: 0; }
+.channel .contact-k { margin-bottom: 6px; }
+.channel dd { margin: 0; font-size: calc(clamp(1.3rem, 1.05rem + 1.1vw, 1.75rem) * var(--fit)); font-weight: 300; line-height: 1.2; letter-spacing: -0.015em; }
+.channel a { display: inline-block; max-width: 100%; white-space: nowrap; transition: color 0.3s var(--ease); }
+.channel a:hover { color: var(--gold); }
+/* From 720px: the label at the left of each row. */
+@media (min-width: 720px) {
+  .channel { display: grid; grid-template-columns: clamp(8rem, 14vw, 13rem) minmax(0, 1fr); align-items: baseline; padding: calc(clamp(1rem, 1.6vw, 1.5rem) * var(--fit)) 0; }
+  .channel:first-child { padding-top: 0; }
+  .channel .contact-k { margin: 0; }
+  .channel dd { font-size: calc(clamp(1.75rem, 0.6rem + 2.6vw, 3.25rem) * var(--fit)); font-weight: 200; letter-spacing: -0.025em; }
 }
-.tel-big:hover { color: var(--gold); }
-.contact-more { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; font-size: var(--t-title); font-weight: 300; line-height: 1.3; letter-spacing: -0.015em; }
-.contact-more a { width: max-content; max-width: 100%; transition: color 0.3s var(--ease); }
-.contact-more a:hover { color: var(--gold); }
 .contact-grid { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 26px 40px; margin-top: 30px; padding-top: 22px; border-top: 1px solid rgba(243, 238, 230, 0.16); font-size: var(--t-body); line-height: 1.5; }
 .contact-col p + p { margin-top: 10px; }
-.contact-name { font-weight: 500; }
+/* The firm name is in the logo and the footer; the address block shows
+   only the address. */
+.contact-col .contact-name { display: none; }
+.contact-col .contact-name + p { margin-top: 0; }
 
 /* ---------- Section marks (not shown in this design) ---------- */
 .ticks { display: none; }
@@ -799,11 +800,13 @@ html.modal-open { overflow: hidden; }
   .snap-page .rail-reviews > * { display: flex; flex-direction: column; }
   .snap-page .rail-nav { margin-top: 16px; }
 
-  /* Fokus: the columns take the height that is left, the languages sit
-     at the foot. */
-  .snap-page .pillars { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; }
-  @media (min-width: 720px) { .snap-page .pillars { display: grid; align-content: center; } .snap-page .pillar { --art-h: clamp(8rem, 25vh, 18rem); } }
-  .snap-page .fokus-facts { margin-top: 0; }
+  /* Fokus: the three fields take the height that is left, the languages
+     sit at the foot. */
+  .snap-page .focus-list { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; border-bottom: 0; }
+  .snap-page .focus-list li:last-child { border-bottom: 1px solid rgba(191, 165, 122, 0.38); }
+  /* Spare height goes into the three rows (up to a limit), not into gaps
+     above and below the list. */
+  .snap-page .focus-list li { flex: 1 0 auto; max-height: calc(7.5rem * var(--fk)); align-content: center; }
   .snap-page .fokus-facts { margin-bottom: clamp(20px, 3.4vh, 36px); }
   .snap-page #kanzlei .langs { margin-top: 0; }
   .snap-page #kanzlei.lean .langs .note { display: none; }
@@ -844,7 +847,7 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
 @media (max-width: 1023px) and (min-height: 500px) and (max-height: 600px) {
   :root { --frame-top: 16px; --frame-bottom: 14px; }
   .snap-page .sec .label:not(.label-sm) { margin-bottom: 16px; }
-  .snap-page .fokus-facts { margin-top: 14px; margin-bottom: 16px; }
+  .snap-page .fokus-facts { margin-bottom: 16px; }
   .snap-page .langs .label-sm { margin-bottom: 8px; }
   .snap-page .news-item:nth-child(n+3) { display: none; }
   .snap-page #kontakt .contact-grid { margin-top: 20px; padding-top: 16px; }
@@ -920,13 +923,17 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
   .text-link::after, .more-btn::after { width: 1.5rem; }
   .text-link:hover::after, .more-btn:hover::after { width: 2.5rem; }
 
-  /* Fokus: the line on the firm large, the three columns across the
-     width, the six languages as a row of columns under them. */
-  .fokus-intro { max-width: 20em; margin-bottom: clamp(3rem, 5vw, 5.5rem); font-size: clamp(2rem, 1rem + 1.5vw, 3rem); }
-  .pillar-name { font-size: clamp(1.75rem, 0.9rem + 1.5vw, 3rem); }
-  .pillar-art path { stroke-width: 1.25; }
-  .fokus-facts { margin-top: clamp(3rem, 4.5vw, 5rem); text-align: center; font-size: var(--t-body); }
-  .fokus-facts li:not(:last-child) { margin-right: 2.5em; }
+  /* Fokus: two columns, the line on the firm and the facts at the left,
+     the three fields large at the right; the languages across below. */
+  #kanzlei .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(3rem, 6vw, 8rem); align-items: start; }
+  #kanzlei .wrap > .label, #kanzlei .langs { grid-column: 1 / -1; }
+  .fokus-intro { grid-column: 1; grid-row: 2; max-width: 16em; margin: 0; font-size: clamp(1.625rem, 0.9rem + 1.2vw, 2.5rem); line-height: 1.22; letter-spacing: -0.018em; color: var(--paper); }
+  .focus-list { grid-column: 2; grid-row: 2 / span 2; }
+  .focus-list li { grid-template-columns: clamp(4rem, 6vw, 6rem) minmax(0, 1fr); padding: clamp(1.25rem, 2.2vw, 2.25rem) 0; }
+  .fl-num { font-size: 1rem; }
+  .fl-name { font-size: clamp(2rem, 0.8rem + 2.4vw, 3.75rem); font-weight: 200; letter-spacing: -0.03em; }
+  .fokus-facts { grid-column: 1; grid-row: 3; align-self: end; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 2rem; max-width: 30rem; margin: 2.5rem 0 0; font-size: var(--t-body); }
+  .fokus-facts li::before { width: 1.5rem; margin-bottom: 0.75rem; }
   .langs { margin-top: clamp(4rem, 6vw, 7rem); }
   .lang-names li { padding: 1.25rem 0 0 1.25rem; }
   .ln-code { font-size: clamp(3rem, 1rem + 3.2vw, 5.25rem); font-weight: 200; letter-spacing: -0.03em; }
@@ -1001,12 +1008,10 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
   .filters { gap: 0.375rem 1.75rem; margin-bottom: 2rem; }
   .filters button { padding: 0.375rem 0; }
 
-  /* Kontakt: the number large, the mobile number and the address in a row
-     below, the button at the right. */
-  .contact-more { flex-direction: row; flex-wrap: wrap; gap: 0.5rem clamp(2rem, 4vw, 4.5rem); margin-top: 1.5rem; }
+  /* Kontakt: the three rows with the label at the left, the address and
+     the button below. */
+  .channel dd { font-size: clamp(1.75rem, 0.6rem + 2.2vw, 3.25rem); }
   .contact-grid { margin-top: clamp(3rem, 4.5vw, 5rem); padding-top: 1.75rem; }
-  .contact-col .contact-name { display: none; }
-  .contact-col .contact-name + p { margin-top: 0; }
   .contact-k { margin-bottom: 0.75rem; }
   #kontakt .ftr { margin-top: clamp(4rem, 6vw, 7rem); }
 
@@ -1104,19 +1109,12 @@ html.with-intro .hero-img { animation-delay: 1.7s; }
 .stage .areas.rv .area-index > li:nth-child(6) { transition-delay: 350ms; }
 
 /* Languages: the columns come in from left to right. */
-/* Fokus: the numerals rise into place one after another, the names
-   follow. The movement sits on the list items, the drawings only fade:
-   moving an SVG itself would hold up a quick swipe on phones. */
-.stage .pillars.rv { opacity: 1; transform: none; }
-.stage .pillars.rv .pillar { translate: 0 1.25rem; transition: translate 1.1s var(--ease-out); }
-.stage .pillars.in .pillar { translate: 0 0; }
-.stage .pillars.rv .pillar-art, .stage .pillars.rv .pillar-name { opacity: 0; transition: opacity 0.9s var(--ease); }
-.stage .pillars.in .pillar-art, .stage .pillars.in .pillar-name { opacity: 1; }
-.stage .pillars.in .pillar:nth-child(2), .stage .pillars.in .pillar:nth-child(2) .pillar-art { transition-delay: 0.15s; }
-.stage .pillars.in .pillar:nth-child(3), .stage .pillars.in .pillar:nth-child(3) .pillar-art { transition-delay: 0.3s; }
-.stage .pillars.in .pillar-name { transition-delay: 0.35s; }
-.stage .pillars.in .pillar:nth-child(2) .pillar-name { transition-delay: 0.5s; }
-.stage .pillars.in .pillar:nth-child(3) .pillar-name { transition-delay: 0.65s; }
+/* Fokus: the three fields come in one after another, like the rows of
+   Rechtsgebiete. */
+.stage .focus-list.rv li { opacity: 0; translate: 0 0.9rem; transition: opacity 0.8s var(--ease), translate 0.9s var(--ease-out); }
+.stage .focus-list.rv.in li { opacity: 1; translate: 0 0; }
+.stage .focus-list.rv li:nth-child(2) { transition-delay: 90ms; }
+.stage .focus-list.rv li:nth-child(3) { transition-delay: 180ms; }
 /* Bewertungen: the wreaths fade in, then the score; the second medal
    follows the first. Fading only: a zoom here held up quick swipes. */
 .stage .rv-grid.rv .medal-art { opacity: 0; transition: opacity 1.2s var(--ease); }

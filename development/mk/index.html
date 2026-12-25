@@ -31,7 +31,7 @@
     <link rel="manifest" href="/development/site.webmanifest?v=3" />
     <link rel="preload" href="/development/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/development/css/fonts.css?v=5" />
-    <link rel="stylesheet" href="/development/css/styles.css?v=31" />
+    <link rel="stylesheet" href="/development/css/styles.css?v=36" />
     <script>
       /* Motion on the homepage ("stage") is decided before the first paint, as
          the height of the hero depends on it. The opening curtain: once per
@@ -145,10 +145,10 @@
         <div class="wrap">
           <h2 class="label rv" data-n="1" data-i18n="fokus.eyebrow">Фокус</h2>
           <p class="fokus-intro rv" data-i18n="fokus.intro">Економски ориентирана адвокатска канцеларија во срцето на Минхен</p>
-          <ol class="pillars rv" aria-label="Специјализација" data-i18n-attr="aria-label:fokus.pillarsLabel">
-            <li class="pillar"><svg class="pillar-art" width="18" height="100" viewBox="0 0 18 100" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false"><path class="pa-main" d="M0 93H18V99.5H0ZM3 93V7M15 93V7M0 7V0.5H18V7Z"/><path class="pa-flutes" d="M7 89V11M11 89V11"/></svg><span class="pillar-name" data-i18n-html="fokus.p1">Кривично право</span></li>
-            <li class="pillar"><svg class="pillar-art" width="39" height="100" viewBox="0 0 39 100" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false"><path class="pa-main" d="M0 93H39V99.5H0ZM3 93V7M15 93V7M24 93V7M36 93V7M0 7V0.5H39V7Z"/><path class="pa-flutes" d="M7 89V11M11 89V11M28 89V11M32 89V11"/></svg><span class="pillar-name" data-i18n-html="fokus.p2">Економско кривично право</span></li>
-            <li class="pillar"><svg class="pillar-art" width="60" height="100" viewBox="0 0 60 100" preserveAspectRatio="xMinYMid meet" aria-hidden="true" focusable="false"><path class="pa-main" d="M0 93H60V99.5H0ZM3 93V7M15 93V7M24 93V7M36 93V7M45 93V7M57 93V7M0 7V0.5H60V7Z"/><path class="pa-flutes" d="M7 89V11M11 89V11M28 89V11M32 89V11M49 89V11M53 89V11"/></svg><span class="pillar-name" data-i18n-html="fokus.p3">Трговско право</span></li>
+          <ol class="focus-list rv" aria-label="Специјализација" data-i18n-attr="aria-label:fokus.pillarsLabel">
+            <li><span class="fl-num" aria-hidden="true">I</span><span class="fl-name" data-i18n-html="fokus.p1">Кривично право</span></li>
+            <li><span class="fl-num" aria-hidden="true">II</span><span class="fl-name" data-i18n-html="fokus.p2">Економско кривично право</span></li>
+            <li><span class="fl-num" aria-hidden="true">III</span><span class="fl-name" data-i18n-html="fokus.p3">Трговско право</span></li>
           </ol>
           <ul class="fokus-facts rv">
             <li data-i18n="fokus.f1">Низ целата држава</li>
@@ -395,9 +395,11 @@
         <div class="wrap contact">
           <h2 class="label rv" data-n="6" data-i18n="contact.eyebrow">Контакт</h2>
           <div class="contact-main rv">
-            <p class="contact-k" data-i18n="contact.reach">Директно достапни</p>
-            <a class="tel-big" href="tel:+498997363336">+49 (0) 89 97363336</a>
-            <p class="contact-more"><a href="tel:+491791400786">+49 (0) 179 1400786</a><a class="mail-big" href="mailto:kanzlei@shalumov-partner.de">kanzlei@shalumov-partner.de</a></p>
+            <dl class="channels">
+              <div class="channel"><dt class="contact-k" data-i18n="contact.phone">Телефон</dt><dd><a href="tel:+498997363336">+49 (0) 89 97363336</a></dd></div>
+              <div class="channel"><dt class="contact-k" data-i18n="contact.mobile">Мобилен</dt><dd><a href="tel:+491791400786">+49 (0) 179 1400786</a></dd></div>
+              <div class="channel"><dt class="contact-k" data-i18n="contact.email">Е-пошта</dt><dd><a href="mailto:kanzlei@shalumov-partner.de">kanzlei@shalumov-partner.de</a></dd></div>
+            </dl>
           </div>
           <div class="contact-grid rv">
             <div class="contact-col">
@@ -469,7 +471,7 @@
     </main>
 
     <!-- SCRIPTS:START -->
-    <script src="/development/js/main.js?v=17" defer></script>
+    <script src="/development/js/main.js?v=18" defer></script>
     <!-- SCRIPTS:END -->
   </body>
 </html>

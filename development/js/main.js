@@ -109,7 +109,9 @@
   // on the firm are longer, and its columns take whatever height is left.
   // Bewertungen too: its medals and quotes grow smaller where room is short
   // (--fit-rv), down to MEDAL_MIN; the rest of the page keeps its sizes.
-  var FIT_IDS = ["rechtsgebiete", "aktuelles", "kontakt"], FIT_MIN = 0.8, LEAD_MIN = 0.72, MEDAL_MIN = 0.72;
+  // Kontakt likewise gets its own --fit (down to CONTACT_MIN), so its three
+  // rows never make the type of the whole page smaller.
+  var FIT_IDS = ["rechtsgebiete", "aktuelles"], FIT_MIN = 0.8, LEAD_MIN = 0.72, MEDAL_MIN = 0.72, CONTACT_MIN = 0.68;
   var probe = null;
   function screenHeight() {
     if (!probe) {
@@ -128,17 +130,17 @@
   }
   function fitSections() {
     var fokus = document.getElementById("kanzlei"), reviews = document.getElementById("bewertungen");
+    var kontakt = document.getElementById("kontakt");
+    // On phones and tablets the footer follows Kontakt below the screen, so
+    // only the contact part has to fit there.
+    var contact = kontakt && snapping() ? $(".contact", kontakt) || kontakt : kontakt;
     doc.style.removeProperty("--fit");
+    if (kontakt) { kontakt.style.removeProperty("--fit"); var inner = $(".contact", kontakt); if (inner) inner.style.removeProperty("--fit"); }
     if (reviews) reviews.style.removeProperty("--fit-rv");
     if (fokus) { fokus.style.removeProperty("--fit-lead"); fokus.classList.remove("lean"); }
     if (!framed()) return;
     var h = screenHeight();
-    // On phones and tablets the footer follows Kontakt below the screen, so
-    // only the contact part has to fit there.
-    var secs = FIT_IDS.map(function (id) {
-      var sec = document.getElementById(id);
-      return sec && id === "kontakt" && snapping() ? $(".contact", sec) || sec : sec;
-    }).filter(Boolean);
+    var secs = FIT_IDS.map(function (id) { return document.getElementById(id); }).filter(Boolean);
     if (!secs.length) return;
     doc.classList.add("fit-measure");
     function fits(f) {
@@ -166,6 +168,13 @@
         return reviews.offsetHeight <= h + 1;
       }, MEDAL_MIN, Math.max(f, 1));
       if (m >= 1) reviews.style.removeProperty("--fit-rv");
+    }
+    if (contact) {
+      var c = search(function (x) {
+        contact.style.setProperty("--fit", x.toFixed(3));
+        return contact.offsetHeight <= h + 1;
+      }, Math.min(CONTACT_MIN, f), f);
+      if (c === f) contact.style.removeProperty("--fit");
     }
     doc.classList.remove("fit-measure");
   }
