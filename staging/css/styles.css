@@ -76,7 +76,10 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+/* No rubber band at the ends of the page (Mac trackpad, iPhone): the page
+   stops at Kontakt instead of running past it and springing back. */
 html {
+  overscroll-behavior-y: none;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -94,7 +97,10 @@ body {
   overflow-x: clip;
 }
 h1, h2, h3, h4, p, figure, blockquote { margin: 0; }
-p, h1, h2, h3, h4, li { overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+/* No automatic hyphenation: the words of the trade (Strafrecht,
+   Wirtschaftsstrafrecht) are never broken; only a soft hyphen (&shy;) in
+   the text may break a word. */
+p, h1, h2, h3, h4, li { overflow-wrap: break-word; hyphens: manual; -webkit-hyphens: manual; }
 img { max-width: 100%; }
 /* Headings break only at real word boundaries. */
 .hero-title, .area-title, .person-name, .sheet-title, .news-title, .post-title, .pf-name, .nav-list a { hyphens: manual; -webkit-hyphens: manual; }
@@ -157,6 +163,21 @@ button { font: inherit; color: inherit; }
 @media (min-width: 1024px) { .btn { min-height: 3.375rem; padding: 0 2rem; } }
 .dark .btn { background: var(--beige); color: var(--red-dk); }
 .dark .btn:hover { background: #fff; }
+/* Termin vereinbaren: the call of the page. Gold on the red, larger, with
+   an arrow that moves on; on phones as wide as the text column. */
+.btn-cta {
+  gap: 18px; min-height: 58px; padding: 0 28px;
+  font-size: 1rem; font-weight: 600; letter-spacing: 0.01em;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+}
+.dark .btn-cta { background: var(--gold); color: #1E1612; }
+.dark .btn-cta:hover { background: var(--beige); text-decoration: none; }
+.btn-arrow { position: relative; flex: none; width: 26px; height: 1px; background: currentColor; transition: width 0.3s var(--ease); }
+.btn-arrow::after { content: ""; position: absolute; right: 0; top: -4px; width: 9px; height: 9px; border-top: 1px solid; border-right: 1px solid; transform: rotate(45deg); }
+.btn-cta:hover .btn-arrow { width: 40px; }
+.btn-cta:focus-visible { outline: 2px solid var(--beige); outline-offset: 3px; }
+@media (max-width: 719px) { .btn-cta { width: 100%; justify-content: space-between; } }
+@media (min-width: 1024px) { .btn-cta { min-height: 4rem; padding: 0 2.25rem; gap: 1.5rem; font-size: 1.0625rem; } }
 
 .text-link, .more-btn {
   display: inline-flex; align-items: center; gap: 12px;
@@ -534,6 +555,10 @@ a.pf-count:hover { text-decoration-color: currentColor; }
 @media (min-width: 720px) { .contact-grid { grid-template-columns: 1fr 1fr; gap: 56px; } }
 .contact-k { margin-bottom: 10px; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
 .contact-col p + p { margin-top: 12px; }
+/* The firm name stands in the logo and in the footer line of the same
+   screen; the address block shows only the address. */
+.contact-col .contact-name { display: none; }
+.contact-col .contact-name + p { margin-top: 0; }
 .dark a { text-decoration: none; }
 .dark a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
@@ -643,23 +668,12 @@ a.pf-count:hover { text-decoration-color: currentColor; }
 }
 #kontakt .ftr { margin-top: clamp(48px, 7vw, 96px); }
 .ftr a { color: inherit; text-underline-offset: 3px; text-decoration-color: rgba(243, 238, 230, 0.35); }
-.impressum { border-top: 1px solid var(--line-light); }
-.impressum summary {
-  display: flex; justify-content: space-between; align-items: center; gap: 16px;
-  padding: 16px 0; cursor: pointer; list-style: none;
-  color: var(--beige); font-size: var(--t-small);
-}
-.impressum summary::-webkit-details-marker { display: none; }
-.impressum summary::after { content: ""; width: 10px; height: 10px; border-right: 1.5px solid; border-bottom: 1.5px solid; transform: translateY(-3px) rotate(45deg); transition: transform 0.3s var(--ease); }
-.impressum[open] summary::after { transform: translateY(2px) rotate(-135deg); }
-.impressum-body { columns: 2 340px; column-gap: 56px; padding: 6px 0 22px; }
-.legal { break-inside: avoid; margin-bottom: 22px; }
-.legal p + p { margin-top: 6px; }
-.legal-k { margin-bottom: 6px; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
 .ftr-bottom {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px;
   padding-top: 16px; border-top: 1px solid var(--line-light);
 }
+/* The Impressum page: one heading per part. */
+.legal-sec { scroll-margin-top: calc(var(--hdr) + 16px); }
 .ftr-links { display: flex; gap: 22px; }
 .ftr-links a { text-decoration: none; }
 .ftr-links a:hover { color: var(--beige); }
@@ -756,6 +770,9 @@ html.modal-open { overflow: hidden; }
 /* ---------- Reveal on scroll ---------- */
 .js .rv { opacity: 0; transform: translateY(16px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
 .js .rv.in { opacity: 1; transform: none; }
+/* The lawyers fade in without sliding: on phones the portraits inside are
+   the stops of the page, and a slide would put them off by 16px. */
+.js .team.rv { transform: none; }
 
 /* =========================================================================
    One section per screen. On phones and tablets held upright each section
@@ -806,19 +823,22 @@ html.modal-open { overflow: hidden; }
   .snap-page #kontakt .contact-grid { margin-top: auto; }
   .snap-page #kontakt .contact > .btn { align-self: flex-start; margin-bottom: auto; }
 }
-/* Phones and tablets: Kontakt fills one screen on its own; the footer with
-   the Impressum follows below it as the end of the page. */
+/* Phones and tablets: Kontakt is the last screen and holds the short
+   footer at its foot, so the page ends with it: no further stop below
+   that a swipe could run into and spring back from. */
 @media (max-width: 1023px) and (min-height: 500px) {
-  .snap-page #kontakt { display: block; padding: 0; }
+  .snap-page #kontakt { padding: 0; }
   .snap-page #kontakt > .contact {
-    min-height: 100vh; min-height: 100svh; min-height: 100dvh;
-    padding-top: calc(var(--hdr) + var(--frame-top)); padding-bottom: calc(var(--frame-bottom) + 12px);
+    flex: 1 0 auto; display: flex; flex-direction: column;
+    padding-top: calc(var(--hdr) + var(--frame-top)); padding-bottom: calc(20px * var(--fit));
   }
-  .snap-page #kontakt .contact-grid { margin-bottom: 32px; }
-  .snap-page #kontakt .ftr { margin-top: 0; scroll-snap-align: end; }
+  .snap-page #kontakt .contact-grid { margin-bottom: calc(28px * var(--fit)); }
+  .snap-page #kontakt .ftr { margin-top: 0; padding: 0 0 calc(var(--frame-bottom) + env(safe-area-inset-bottom)); background: transparent; }
+  .snap-page #kontakt .ftr-mark { display: none; }
+  .snap-page #kontakt .ftr-bottom { padding-top: 12px; }
 }
 /* main.js measures the natural height of each section with this class. */
-html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contact { min-height: 0 !important; }
+html.fit-measure .snap-page .sec { min-height: 0 !important; }
 
 @media (max-width: 1023px) and (min-height: 500px) {
   .snap-page .areas { display: flex; flex-direction: column; }
@@ -941,9 +961,14 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
      never covers a face. */
   .team { gap: clamp(1.5rem, 1.8vw, 2.25rem); }
   .person { display: flex; flex-direction: column; aspect-ratio: auto; background: var(--red-deep); }
-  .person-photo { aspect-ratio: 3 / 4; }
-  .person-photo img { object-position: 50% 66%; }
-  #daniil-shalumov .person-photo img { object-position: 50% 54%; }
+  /* The photo no taller than the screen allows, so the whole card (name,
+     role, link) stays on screen below the header, from 1280x720 up. */
+  .person-photo { aspect-ratio: 3 / 4; max-height: max(16rem, calc(100vh - var(--hdr) - 19.5rem)); container-type: inline-size; }
+  /* The crop is set from the width of the card (cqi), so the head keeps
+     its distance to the upper edge however short the photo becomes; what
+     is cut is the suit at the foot, under the text. */
+  .person-photo img { object-position: 50% 66%; object-position: 50% -27.5cqi; }
+  #daniil-shalumov .person-photo img { object-position: 50% 54%; object-position: 50% -22.5cqi; }
   .person-body {
     flex: 1 0 auto;
     display: flex; flex-direction: column; align-items: flex-start;
@@ -1003,16 +1028,10 @@ html.fit-measure .snap-page .sec, html.fit-measure .snap-page #kontakt > .contac
   .contact-grid { gap: clamp(2rem, 4vw, 5rem); margin-bottom: clamp(2rem, 3vw, 2.75rem); }
   .contact-k { margin-bottom: 0.625rem; }
   .contact-col p + p { margin-top: 0.75rem; }
-  .contact-col .contact-name { display: none; }
-  .contact-col .contact-name + p { margin-top: 0; }
   #kontakt .ftr { margin-top: clamp(3.5rem, 5vw, 6rem); }
 
   /* Footer */
   .ftr { padding-top: 1.625rem; }
-  .impressum summary { gap: 1rem; padding: 1rem 0; }
-  .impressum summary::after { width: 0.625rem; height: 0.625rem; }
-  .impressum-body { columns: 2 21rem; column-gap: 3.5rem; padding: 0.375rem 0 1.375rem; }
-  .legal { margin-bottom: 1.375rem; }
   .ftr-bottom { gap: 0.375rem 1.5rem; padding-top: 1rem; }
   .ftr-links { gap: 1.375rem; }
 

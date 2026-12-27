@@ -107,7 +107,10 @@
   function framed() { return doc.classList.contains("snap-page") && !!frameMQ && frameMQ.matches; }
   // Fokus is fitted on its own afterwards: its statement is the only text of
   // that size on the page, and the Russian and Ukrainian texts are longer.
-  var FIT_IDS = ["rechtsgebiete", "bewertungen", "aktuelles", "kontakt"], FIT_MIN = 0.8, LEAD_MIN = 0.72;
+  // Kontakt is fitted on its own (down to CONTACT_MIN): on phones and
+  // tablets its screen holds the footer too and ends the page, and it
+  // should not make the type of the other sections smaller.
+  var FIT_IDS = ["rechtsgebiete", "bewertungen", "aktuelles"], FIT_MIN = 0.8, LEAD_MIN = 0.68, CONTACT_MIN = 0.7;
   var probe = null;
   function screenHeight() {
     if (!probe) {
@@ -125,17 +128,13 @@
     return lo;
   }
   function fitSections() {
-    var fokus = document.getElementById("kanzlei");
+    var fokus = document.getElementById("kanzlei"), kontakt = document.getElementById("kontakt");
     doc.style.removeProperty("--fit");
+    if (kontakt) kontakt.style.removeProperty("--fit");
     if (fokus) fokus.style.removeProperty("--fit-lead");
     if (!framed()) return;
     var h = screenHeight();
-    // On phones and tablets the footer follows Kontakt below the screen, so
-    // only the contact part has to fit there.
-    var secs = FIT_IDS.map(function (id) {
-      var sec = document.getElementById(id);
-      return sec && id === "kontakt" && snapping() ? $(".contact", sec) || sec : sec;
-    }).filter(Boolean);
+    var secs = FIT_IDS.map(function (id) { return document.getElementById(id); }).filter(Boolean);
     if (!secs.length) return;
     doc.classList.add("fit-measure");
     function fits(f) {
@@ -150,6 +149,13 @@
         return fokus.offsetHeight <= h + 1;
       }, Math.min(LEAD_MIN, f), f);
       if (g === f) fokus.style.removeProperty("--fit-lead");
+    }
+    if (kontakt) {
+      var c = search(function (x) {
+        kontakt.style.setProperty("--fit", x.toFixed(3));
+        return kontakt.offsetHeight <= h + 1;
+      }, Math.min(CONTACT_MIN, f), f);
+      if (c === f) kontakt.style.removeProperty("--fit");
     }
     doc.classList.remove("fit-measure");
   }
@@ -458,22 +464,22 @@
     heroTitle.classList.add("split");
   }
 
-  /* ---------- Impressum: links open the disclosure first ---------- */
-  var impressum = document.getElementById("impressum");
-  function openImpressum(targetId) {
-    if (!impressum) return;
-    impressum.open = true;
-    var target = document.getElementById(targetId) || impressum;
-    setTimeout(function () { target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }, 60);
+  /* ---------- Impressum: its own page ---------- */
+  // Old links to the Impressum on the homepage (/#impressum,
+  // /#impressum-krasovytskyi) lead to the page /impressum.html.
+  if (/^#impressum/.test(location.hash)) {
+    var imp = $('a[href$="impressum.html"]');
+    location.replace((imp ? imp.getAttribute("href") : "/impressum.html") + (/krasovytskyi/.test(location.hash) ? "#krasovytskyi" : ""));
   }
-  $$("[data-impressum]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      if (!impressum) return;
-      e.preventDefault();
-      openImpressum((a.getAttribute("href") || "#impressum").replace(/^.*#/, ""));
-    });
+
+  /* ---------- E-mail: put together here, not in the page as text ---------- */
+  // Collectors of addresses read the HTML; the address is in it only as
+  // "kanzlei (at) shalumov-partner.de", the links point to Kontakt.
+  var MAIL = ["kanzlei", "shalumov-partner.de"].join("@");
+  $$("[data-mail]").forEach(function (a) {
+    a.href = "mailto:" + MAIL;
+    if (/\(at\)/.test(a.textContent)) a.textContent = MAIL;
   });
-  if (impressum && /^#impressum/.test(location.hash)) openImpressum(location.hash.slice(1));
 
   /* ---------- Reveal on scroll ---------- */
   var rv = $$(".rv");
