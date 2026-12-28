@@ -50,6 +50,17 @@
   --t-display: calc(clamp(2.75rem, 1.4rem + 5.4vw, 6.5rem) * var(--fit));
 }
 @media (min-width: 720px) { :root { --pad: 40px; } }
+/* Bewertungen and Kontakt are fitted on their own on phones and tablets
+   (main.js sets --fit on the section): their sizes are worked out again
+   from that value, the rest of the page keeps its own. */
+@media (max-width: 1023px) {
+  #bewertungen, #kontakt {
+    --t-body: max(0.9375rem, calc(clamp(1rem, 0.95rem + 0.2vw, 1.0625rem) * var(--fit)));
+    --t-title: calc(clamp(1.25rem, 1.05rem + 0.7vw, 1.75rem) * var(--fit));
+    --t-lead: calc(var(--t-lead-base) * var(--fit));
+    --t-display: calc(clamp(2.75rem, 1.4rem + 5.4vw, 6.5rem) * var(--fit));
+  }
+}
 /* Desktops: the same six roles, larger, and a wider page. Each size grows
    a little with the window, from 1024px to 1920px:
    label 14 · small 16–17 · body 19–20 · title 28–31 · lead 40–46 · display 60–70.

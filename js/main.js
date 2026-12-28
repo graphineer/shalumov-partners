@@ -107,10 +107,11 @@
   function framed() { return doc.classList.contains("snap-page") && !!frameMQ && frameMQ.matches; }
   // Fokus is fitted on its own afterwards: its statement is the only text of
   // that size on the page, and the Russian and Ukrainian texts are longer.
-  // Kontakt is fitted on its own (down to CONTACT_MIN): on phones and
-  // tablets its screen holds the footer too and ends the page, and it
+  // Bewertungen and Kontakt are fitted on their own (down to SOLO_FIT):
+  // the longest quote, or Kontakt with the footer that ends the page,
   // should not make the type of the other sections smaller.
-  var FIT_IDS = ["rechtsgebiete", "bewertungen", "aktuelles"], FIT_MIN = 0.8, LEAD_MIN = 0.68, CONTACT_MIN = 0.7;
+  var FIT_IDS = ["rechtsgebiete", "aktuelles"], FIT_MIN = 0.8, LEAD_MIN = 0.68;
+  var SOLO_FIT = { bewertungen: 0.7, kontakt: 0.7 };
   var probe = null;
   function screenHeight() {
     if (!probe) {
@@ -128,9 +129,10 @@
     return lo;
   }
   function fitSections() {
-    var fokus = document.getElementById("kanzlei"), kontakt = document.getElementById("kontakt");
+    var fokus = document.getElementById("kanzlei");
+    var solos = Object.keys(SOLO_FIT).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     doc.style.removeProperty("--fit");
-    if (kontakt) kontakt.style.removeProperty("--fit");
+    solos.forEach(function (sec) { sec.style.removeProperty("--fit"); });
     if (fokus) fokus.style.removeProperty("--fit-lead");
     if (!framed()) return;
     var h = screenHeight();
@@ -150,13 +152,13 @@
       }, Math.min(LEAD_MIN, f), f);
       if (g === f) fokus.style.removeProperty("--fit-lead");
     }
-    if (kontakt) {
+    solos.forEach(function (sec) {
       var c = search(function (x) {
-        kontakt.style.setProperty("--fit", x.toFixed(3));
-        return kontakt.offsetHeight <= h + 1;
-      }, Math.min(CONTACT_MIN, f), f);
-      if (c === f) kontakt.style.removeProperty("--fit");
-    }
+        sec.style.setProperty("--fit", x.toFixed(3));
+        return sec.offsetHeight <= h + 1;
+      }, Math.min(SOLO_FIT[sec.id], f), f);
+      if (c === f) sec.style.removeProperty("--fit");
+    });
     doc.classList.remove("fit-measure");
   }
   var onLayout = [];
