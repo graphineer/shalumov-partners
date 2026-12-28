@@ -105,13 +105,13 @@
   var frameMQ = window.matchMedia ? window.matchMedia("(max-width: 1023px) and (min-height: 500px)") : null;
   function snapping() { return doc.classList.contains("snap-page") && !!snapMQ && snapMQ.matches; }
   function framed() { return doc.classList.contains("snap-page") && !!frameMQ && frameMQ.matches; }
-  // Fokus is fitted on its own afterwards: the Russian and Ukrainian lines
-  // on the firm are longer, and its columns take whatever height is left.
-  // Bewertungen too: its medals and quotes grow smaller where room is short
-  // (--fit-rv), down to MEDAL_MIN; the rest of the page keeps its sizes.
-  // Kontakt likewise gets its own --fit (down to CONTACT_MIN), so its three
-  // rows never make the type of the whole page smaller.
-  var FIT_IDS = ["rechtsgebiete", "aktuelles"], FIT_MIN = 0.8, LEAD_MIN = 0.72, MEDAL_MIN = 0.72, CONTACT_MIN = 0.68;
+  // Fokus is fitted on its own afterwards: its statement is the only text of
+  // that size on the page, and the Russian and Ukrainian texts are longer.
+  // Bewertungen and Kontakt are fitted on their own (down to SOLO_FIT):
+  // the longest quote, or Kontakt with the footer that ends the page,
+  // should not make the type of the other sections smaller.
+  var FIT_IDS = ["rechtsgebiete", "aktuelles"], FIT_MIN = 0.8, LEAD_MIN = 0.68;
+  var SOLO_FIT = { bewertungen: 0.7, kontakt: 0.7 };
   var probe = null;
   function screenHeight() {
     if (!probe) {
@@ -129,15 +129,11 @@
     return lo;
   }
   function fitSections() {
-    var fokus = document.getElementById("kanzlei"), reviews = document.getElementById("bewertungen");
-    var kontakt = document.getElementById("kontakt");
-    // On phones and tablets the footer follows Kontakt below the screen, so
-    // only the contact part has to fit there.
-    var contact = kontakt && snapping() ? $(".contact", kontakt) || kontakt : kontakt;
+    var fokus = document.getElementById("kanzlei");
+    var solos = Object.keys(SOLO_FIT).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     doc.style.removeProperty("--fit");
-    if (kontakt) { kontakt.style.removeProperty("--fit"); var inner = $(".contact", kontakt); if (inner) inner.style.removeProperty("--fit"); }
-    if (reviews) reviews.style.removeProperty("--fit-rv");
-    if (fokus) { fokus.style.removeProperty("--fit-lead"); fokus.classList.remove("lean"); }
+    solos.forEach(function (sec) { sec.style.removeProperty("--fit"); });
+    if (fokus) fokus.style.removeProperty("--fit-lead");
     if (!framed()) return;
     var h = screenHeight();
     var secs = FIT_IDS.map(function (id) { return document.getElementById(id); }).filter(Boolean);
@@ -150,32 +146,19 @@
     var f = search(fits, FIT_MIN, 1);
     if (f === 1) doc.style.removeProperty("--fit");
     if (fokus) {
-      var fitFokus = function () {
-        return search(function (x) {
-          fokus.style.setProperty("--fit-lead", x.toFixed(3));
-          return fokus.offsetHeight <= h + 1;
-        }, Math.min(LEAD_MIN, f), f);
-      };
-      // Where Fokus would fit only with clearly smaller type, it leaves out
-      // the note under the languages instead (class "lean").
-      var g = fitFokus();
-      if (g < f * 0.9) { fokus.classList.add("lean"); g = fitFokus(); }
+      var g = search(function (x) {
+        fokus.style.setProperty("--fit-lead", x.toFixed(3));
+        return fokus.offsetHeight <= h + 1;
+      }, Math.min(LEAD_MIN, f), f);
       if (g === f) fokus.style.removeProperty("--fit-lead");
     }
-    if (reviews) {
-      var m = search(function (x) {
-        reviews.style.setProperty("--fit-rv", x.toFixed(3));
-        return reviews.offsetHeight <= h + 1;
-      }, MEDAL_MIN, Math.max(f, 1));
-      if (m >= 1) reviews.style.removeProperty("--fit-rv");
-    }
-    if (contact) {
+    solos.forEach(function (sec) {
       var c = search(function (x) {
-        contact.style.setProperty("--fit", x.toFixed(3));
-        return contact.offsetHeight <= h + 1;
-      }, Math.min(CONTACT_MIN, f), f);
-      if (c === f) contact.style.removeProperty("--fit");
-    }
+        sec.style.setProperty("--fit", x.toFixed(3));
+        return sec.offsetHeight <= h + 1;
+      }, Math.min(SOLO_FIT[sec.id], f), f);
+      if (c === f) sec.style.removeProperty("--fit");
+    });
     doc.classList.remove("fit-measure");
   }
   var onLayout = [];
@@ -225,36 +208,14 @@
     if (!sec) return "light";
     return (snapping() && sec.getAttribute("data-theme-snap")) || sec.getAttribute("data-theme") || "light";
   }
-  // On desktops the sections lie on top of each other (see "Stage"): the
-  // one drawn last, i.e. the later one, is the one seen.
   function sectionAt(y) {
-    for (var i = themed.length - 1; i >= 0; i--) {
+    for (var i = 0; i < themed.length; i++) {
       var r = themed[i].getBoundingClientRect();
       if (r.top <= y && r.bottom > y) return themed[i];
     }
     return null;
   }
   var lastTheme = "";
-  var grounds = {};
-  function groundOf(sec) {
-    var key = sec ? sec.id : "";
-    if (!grounds[key]) {
-      var m = sec && getComputedStyle(sec).backgroundColor.match(/[\d.]+/g);
-      grounds[key] = m && (m.length < 4 || +m[3] > 0) ? m.slice(0, 3).map(Number) : [243, 238, 230];
-    }
-    return grounds[key];
-  }
-  // The current section in the desktop navigation: the one seen in the
-  // middle of the window. Sections without a link of their own (Bewertungen,
-  // Aktuelles) keep the mark where it was.
-  var navLinks = $$('.nav-list a[href^="#"]'), navMap = {};
-  navLinks.forEach(function (a) { navMap[a.getAttribute("href").slice(1)] = a; });
-  function markNav(sec) {
-    var a = sec && navMap[sec.id];
-    if (!a || a.hasAttribute("aria-current")) return;
-    navLinks.forEach(function (x) { x.removeAttribute("aria-current"); });
-    a.setAttribute("aria-current", "true");
-  }
   function paint() {
     if (!themed.length) return;
     var hh = hdr ? hdr.offsetHeight : 0;
@@ -262,18 +223,15 @@
     // dark red as soon as Fokus reaches it, and the last strip of the hero
     // photo never shows behind it as a black band.
     var under = sectionAt(snapping() ? hh / 2 : hh + 1), theme = themeOf(under);
-    // The ground of the section: paper, dark red or espresso; the header is
-    // tinted with it, the browser bar on phones takes it.
-    var ground = theme === "clear" ? [33, 25, 21] : groundOf(under);
-    if (hdr) {
-      hdr.setAttribute("data-theme", theme);
-      if (under && under.id === "top") hdr.setAttribute("data-top", ""); else hdr.removeAttribute("data-top");
-      hdr.style.setProperty("--hdr-bg", "rgba(" + ground.join(",") + "," + (theme === "light" ? 0.9 : 0.92) + ")");
-    }
-    var bar = "#" + ground.map(function (c) { return (c < 16 ? "0" : "") + c.toString(16); }).join("").toUpperCase();
+    if (hdr) hdr.setAttribute("data-theme", theme);
+    // A dark section can lie on another ground than dark red (data-ground,
+    // e.g. espresso); the header and the browser bar take it over.
+    var ground = (under && under.getAttribute("data-ground")) || "";
+    if (hdr) { if (ground && theme !== "clear") hdr.setAttribute("data-ground", ground); else hdr.removeAttribute("data-ground"); }
+    // The browser bar: beige, dark red, espresso, or the dark of the hero photo.
+    var bar = theme === "light" ? "#F3EEE6" : under && under.id === "top" ? "#211915" : ground === "espresso" ? "#2A1F19" : "#6E1F37";
     if (themeMeta && bar !== lastTheme) themeMeta.setAttribute("content", bar);
     lastTheme = bar;
-    markNav(sectionAt(window.innerHeight * 0.475));
     if (!ticks) return;
     var mid = sectionAt(window.innerHeight / 2);
     ticks.setAttribute("data-theme", themeOf(mid));
@@ -404,14 +362,72 @@
     areaMode();
   }
 
-  /* ---------- Stage: the motion of the homepage ---------- */
-  // Everything here is decoration: without it (reduced motion, old
-  // browsers) the page reads the same. "stage" is set in the <head>.
-  var stageOn = doc.classList.contains("stage");
+  /* ---------- Fokus: the statement lights up word by word ---------- */
+  $$(".lede[data-words]").forEach(function (lede) {
+    if (reduceMotion) return;
+    var words = [];
+    (function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) { split(n); return; }
+        if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
+        var frag = document.createDocumentFragment();
+        n.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          var w = document.createElement("span");
+          w.className = "w";
+          w.textContent = part;
+          frag.appendChild(w);
+          words.push(w);
+        });
+        n.parentNode.replaceChild(frag, n);
+      });
+    })(lede);
+    if (!words.length) return;
+    lede.classList.add("has-words");
+    var lit = -1;
+    function light(n) {
+      if (n === lit) return;
+      lit = n;
+      words.forEach(function (w, i) { w.classList.toggle("on", i < n); });
+    }
+    // Phones (one section per screen): the words light up one after another
+    // once the section is on screen. Larger screens: they follow the scroll.
+    // Desktops: from the top of the statement at the bottom edge of the
+    // window to its end at 85%, so all words are lit once the section has
+    // come up under the header. Landscape phones: from 80% to 70%.
+    function onScrollWords() {
+      if (snapping()) return;
+      var r = lede.getBoundingClientRect(), vh = window.innerHeight;
+      var p = window.innerWidth >= 1024 ? (vh - r.top) / (vh * 0.15 + r.height) : (vh * 0.8 - r.top) / (vh * 0.1 + r.height);
+      light(Math.round(Math.max(0, Math.min(1, p)) * words.length));
+    }
+    var wordsRaf = 0;
+    window.addEventListener("scroll", function () {
+      if (!wordsRaf) wordsRaf = requestAnimationFrame(function () { wordsRaf = 0; onScrollWords(); });
+    }, { passive: true });
+    if ("IntersectionObserver" in window) {
+      var step = Math.min(55, 1500 / words.length);
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting || !snapping()) return;
+          words.forEach(function (w, i) { w.style.transitionDelay = Math.round(250 + i * step) + "ms"; });
+          light(words.length);
+          setTimeout(function () { words.forEach(function (w) { w.style.transitionDelay = ""; }); }, 250 + words.length * step + 700);
+        });
+      }, { threshold: 0.35 }).observe(lede);
+    }
+    onLayout.push(function () { if (snapping()) { if (lit > 0) light(words.length); } else onScrollWords(); });
+    onScrollWords();
+  });
 
+
+  /* ---------- Opening: curtain and headline ---------- */
+  // Only on the homepage, and only with motion allowed (see the CSS).
+  var stageOn = doc.classList.contains("snap-page") && !reduceMotion;
   // Opening curtain (decided in the <head>): ends by itself, or at once on
   // a click, tap, key or wheel. Ended early, the hero starts right away.
-  var intro = $(".intro"), colStart = 0;
+  var intro = $(".intro");
   if (intro && doc.classList.contains("with-intro")) {
     var introTimer = setTimeout(function () { doc.classList.add("intro-done"); }, 2700);
     intro.addEventListener("animationend", function (e) {
@@ -422,35 +438,13 @@
       clearTimeout(introTimer);
       doc.classList.add("intro-done");
       doc.classList.remove("with-intro");
-      colStart = Math.min(colStart, performance.now() + 150);
-      colKick();
     };
     ["pointerdown", "wheel", "touchstart", "keydown"].forEach(function (ev) {
       window.addEventListener(ev, skipIntro, { passive: true, once: true });
     });
   }
 
-  var hero = document.getElementById("top");
-  var heroFrame = hero && $(".hero-frame", hero);
-  var heroText = hero && $(".hero-text", hero);
-  var heroImg = hero && $(".hero-img", hero);
-  var heroTitle = hero && $(".hero-title", hero);
-  var colWrap = hero && $(".colonnade", hero);
-  var colSlot = hero && $(".col-slot", hero);
-
-  // The headline: a long word (Ukrainian, Macedonian) must not run over the
-  // edge of a narrow screen; the headline shrinks until every word fits.
-  function fitHero() {
-    if (!heroTitle) return;
-    heroTitle.style.removeProperty("--fit-hero");
-    var box = heroTitle.clientWidth, lo = 0.6, hi = 1;
-    function fits(f) { heroTitle.style.setProperty("--fit-hero", f.toFixed(3)); return heroTitle.scrollWidth <= box + 1; }
-    if (fits(1)) { heroTitle.style.removeProperty("--fit-hero"); return; }
-    for (var i = 0; i < 7; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
-    fits(lo);
-  }
-  onLayout.push(fitHero);
-  fitHero();
+  var heroTitle = $("#top .hero-title");
 
   // The headline rises word by word: each word in a mask of its own.
   if (stageOn && heroTitle) {
@@ -474,111 +468,24 @@
       });
     })(heroTitle);
     heroTitle.classList.add("split");
-    fitHero();
   }
 
-  // Colonnade. The photo lies under the whole frame of the hero; a clip
-  // path cuts it into columns standing on the lower edge, below the beam
-  // (the gold line at the top of .col-slot): four on phones, five on
-  // tablets, six on desktops. They rise one after another once the
-  // curtain lifts. On desktops the hero is taller than the window and its
-  // frame stays in place: while the page moves through it, the columns
-  // widen until the photo fills the window, the headline goes up and
-  // fades, and the header turns light over the photo.
-  var colGeo = null, colRaf = 0, pinP = 0, riseDur = 1150, riseStep = 95;
-  var pinMQ = window.matchMedia("(min-width: 1024px)");
-  function pinning() { return stageOn && pinMQ.matches; }
-  function colMeasure() {
-    if (!heroFrame || !colSlot) return;
-    var f = heroFrame.getBoundingClientRect(), sl = colSlot.getBoundingClientRect(), W = f.width;
-    var n = W >= 1024 ? 6 : W >= 720 ? 5 : 4;
-    colGeo = {
-      W: W, H: heroFrame.offsetHeight, n: n,
-      g: W >= 1024 ? Math.max(12, Math.round(W * 0.009)) : W >= 720 ? 12 : 8,
-      top: sl.top - f.top + (W >= 1024 ? Math.max(14, W * 0.01) : 10),
-      left: sl.left - f.left, right: sl.right - f.left
-    };
-  }
-  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
-  function riseOf(i, now) {
-    if (!stageOn) return 1;
-    return easeOut(Math.max(0, Math.min(1, (now - colStart - i * riseStep) / riseDur)));
-  }
-  function colPaint() {
-    colRaf = 0;
-    if (!colGeo || !colWrap) return;
-    var G = colGeo, now = performance.now(), p = pinP;
-    var L = G.left * (1 - p), R = G.right + (G.W - G.right) * p, T = G.top * (1 - p), g = G.g * (1 - p);
-    var w = (R - L - (G.n - 1) * g) / G.n, d = "", rising = false;
-    for (var i = 0; i < G.n; i++) {
-      var r = riseOf(i, now);
-      if (r < 1) rising = true;
-      if (r <= 0) continue;
-      var x0 = L + i * (w + g), y0 = G.H - (G.H - T) * r;
-      d += "M" + x0.toFixed(1) + " " + y0.toFixed(1) + "H" + (x0 + w).toFixed(1) + "V" + (G.H + 1) + "H" + x0.toFixed(1) + "Z";
-    }
-    colWrap.style.clipPath = p > 0.985 && !rising ? "none" : d ? "path('" + d + "')" : "inset(100% 0 0 0)";
-    // The photo is centred in the columns, and comes to its place in the
-    // whole frame as they close.
-    if (heroImg) heroImg.style.translate = "0 " + ((G.top / 2) * (1 - p)).toFixed(1) + "px";
-    colWrap.style.setProperty("--col-dark", p > 0.5 ? ((p - 0.5) * 2).toFixed(3) : "0");
-    if (colSlot) colSlot.style.opacity = p ? Math.max(0, 1 - p * 4).toFixed(3) : "";
-    if (heroText) {
-      heroText.style.translate = p ? "0 " + (-p * 14).toFixed(2) + "vh" : "";
-      heroText.style.opacity = p ? Math.max(0, 1 - p * 1.9).toFixed(3) : "";
-    }
-    var th = p > 0.62 ? "clear" : "light";
-    if (hero.getAttribute("data-theme") !== th) { hero.setAttribute("data-theme", th); paint(); }
-    if (rising) colRaf = requestAnimationFrame(colPaint);
-  }
-  function colKick() { if (!colRaf) colRaf = requestAnimationFrame(colPaint); }
-  function colScroll() {
-    var p = 0;
-    if (pinning() && hero) {
-      var span = hero.offsetHeight - window.innerHeight;
-      p = span > 0 ? Math.max(0, Math.min(1, window.scrollY / span)) : 0;
-    }
-    if (p !== pinP) { pinP = p; colKick(); }
-  }
-  if (colWrap && heroFrame) {
-    colWrap.classList.add("col-live");
-    colStart = performance.now() + (doc.classList.contains("with-intro") ? 1650 : 250);
-    colMeasure();
-    colScroll();
-    colPaint();
-    onLayout.push(function () { colMeasure(); colScroll(); colKick(); });
-    window.addEventListener("scroll", colScroll, { passive: true });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { colMeasure(); colKick(); });
+  /* ---------- Impressum: its own page ---------- */
+  // Old links to the Impressum on the homepage (/#impressum,
+  // /#impressum-krasovytskyi) lead to the page /impressum.html.
+  if (/^#impressum/.test(location.hash)) {
+    var imp = $('a[href$="impressum.html"]');
+    location.replace((imp ? imp.getAttribute("href") : "/impressum.html") + (/krasovytskyi/.test(location.hash) ? "#krasovytskyi" : ""));
   }
 
-  // Portraits and the lettering in the footer come in once on screen.
-  if (stageOn) {
-    if ("IntersectionObserver" in window) {
-      var once = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); once.unobserve(en.target); } });
-      }, { threshold: 0.3 });
-      $$(".person, .ftr-mark").forEach(function (el) { once.observe(el); });
-    } else {
-      $$(".person, .ftr-mark").forEach(function (el) { el.classList.add("in"); });
-    }
-  }
-
-  /* ---------- Impressum: links open the disclosure first ---------- */
-  var impressum = document.getElementById("impressum");
-  function openImpressum(targetId) {
-    if (!impressum) return;
-    impressum.open = true;
-    var target = document.getElementById(targetId) || impressum;
-    setTimeout(function () { target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }); }, 60);
-  }
-  $$("[data-impressum]").forEach(function (a) {
-    a.addEventListener("click", function (e) {
-      if (!impressum) return;
-      e.preventDefault();
-      openImpressum((a.getAttribute("href") || "#impressum").replace(/^.*#/, ""));
-    });
+  /* ---------- E-mail: put together here, not in the page as text ---------- */
+  // Collectors of addresses read the HTML; the address is in it only as
+  // "kanzlei (at) shalumov-partner.de", the links point to Kontakt.
+  var MAIL = ["kanzlei", "shalumov-partner.de"].join("@");
+  $$("[data-mail]").forEach(function (a) {
+    a.href = "mailto:" + MAIL;
+    if (/\(at\)/.test(a.textContent)) a.textContent = MAIL;
   });
-  if (impressum && /^#impressum/.test(location.hash)) openImpressum(location.hash.slice(1));
 
   /* ---------- Reveal on scroll ---------- */
   var rv = $$(".rv");
@@ -597,6 +504,21 @@
     // so there the whole screen counts.
     }, { rootMargin: doc.classList.contains("snap-page") && snapMQ && snapMQ.matches ? "0px" : "0px 0px -8% 0px", threshold: 0.12 });
     rv.forEach(function (el) { io.observe(el); });
+  }
+
+  /* ---------- Current section in the desktop navigation ---------- */
+  var navLinks = $$('.nav-list a[href^="#"]');
+  if (navLinks.length && "IntersectionObserver" in window) {
+    var map = {};
+    navLinks.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var a = map[en.target.id];
+        if (!a) return;
+        if (en.isIntersecting) { navLinks.forEach(function (x) { x.removeAttribute("aria-current"); }); a.setAttribute("aria-current", "true"); }
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) spy.observe(s); });
   }
 
   /* ---------- Aktuelles listing: category filter ---------- */

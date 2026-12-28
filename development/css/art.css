@@ -1,0 +1,283 @@
+/* =========================================================================
+   Development: the artistic layer, loaded after styles.css.
+   The staging site underneath stays as it is (texts, order, one section
+   per swipe on phones, the fitting of the type); this file only adds
+   motifs and recolours:
+     the paragraph sign § drawn in gold line (hero, and again in Kontakt),
+     a Roman numeral for each section, large and in outline,
+     the portraits under arches,
+     the scores as laurel medals on espresso, a large quotation mark,
+     paper grain over the whole page, and a light that moves over the hero.
+   Each motif is a separate block below and can be taken over on its own.
+   ========================================================================= */
+
+/* ---------- Paper grain ---------- */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .16 0 0 0 0 .12 0 0 0 0 .1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  opacity: 0.075;
+}
+
+/* ---------- Section labels: the square mark, then a gold line drawn
+   out when the section comes into view ---------- */
+.label::after {
+  content: ""; order: 2; flex: none; width: 0; height: 1px; margin-left: 0.25em;
+  background: currentColor; opacity: 0.35;
+  transition: width 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+}
+.label.label-sm::after { display: none; }
+.label.in::after, html:not(.js) .label::after { width: clamp(2.5rem, 6vw, 5rem); }
+.dark .label::after { background: var(--gold); opacity: 0.6; }
+
+/* ---------- Roman numerals: I to V from Fokus to Aktuelles ----------
+   Written as on an inscription, with a bar above and below (the line box
+   is exactly the cap height of Inter, 0.727em, so the borders meet the
+   top and the foot of the letters).
+   Phones and tablets: small, at the right end of the section label.
+   Desktops: very large and faint at the lower right of the section, cut
+   by its edge, drifting a little against the scroll (art.js sets --p). */
+.sec { overflow: clip; }
+.sec > .wrap { position: relative; z-index: 1; }
+.art-num, .label-num {
+  display: block; line-height: 0.727; padding: 0 0.06em;
+  border-top: 0.04em solid; border-bottom: 0.04em solid;
+  font-weight: 200; letter-spacing: 0.02em; font-variant-numeric: normal; text-transform: none;
+  pointer-events: none; user-select: none; -webkit-user-select: none;
+}
+.label-num {
+  order: 3; flex: none; margin-left: auto;
+  font-size: 1.875rem; font-weight: 300; border-width: 1px;
+  color: var(--red-dk); opacity: 0.75;
+}
+.dark .label-num { color: var(--gold); opacity: 0.9; }
+.art-num { display: none; }
+@media (min-width: 1024px) {
+  .label-num { display: none; }
+  .art-num {
+    display: block; position: absolute; z-index: 0; right: 4vw; bottom: -0.12em;
+    font-size: clamp(18rem, 30vw, 38rem);
+    color: rgba(151, 46, 73, 0.055);
+    transform: translate3d(0, calc(var(--p, 0) * -10vh), 0);
+    will-change: transform;
+  }
+  .dark .art-num { color: rgba(191, 165, 122, 0.075); }
+}
+/* Phones, Anwälte: the label lies on the photo; it spans the width so the
+   numeral reaches the right edge. */
+@media (max-width: 719px) and (min-height: 500px) {
+  .snap-page #anwaelte .label { right: max(var(--pad), env(safe-area-inset-right)); }
+}
+
+/* ---------- The paragraph sign, drawn in gold line ---------- */
+.art-para {
+  position: absolute; z-index: 2; pointer-events: none;
+  height: 52vh; width: auto; aspect-ratio: 884 / 1856;
+  right: 4vw; top: calc(var(--hdr) + 3vh);
+  overflow: visible;
+}
+.art-para path {
+  fill: rgba(191, 165, 122, 0); stroke: var(--gold); stroke-width: 1.2; vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1;
+}
+.art-para.drawn path { animation: para-draw 3.6s cubic-bezier(0.55, 0.1, 0.25, 1) both, para-fill 2.4s var(--ease) 3s both; }
+@keyframes para-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes para-fill { to { fill: rgba(191, 165, 122, 0.07); } }
+/* Hero: the sign stands over the building, on the right. */
+.hero .art-para { opacity: 0.9; transform: translate3d(0, calc(var(--hp, 0) * 18vh), 0) rotate(calc(var(--hp, 0) * 8deg)); }
+@media (min-width: 1024px) {
+  .hero .art-para { height: 78vh; right: 9vw; top: calc(var(--hdr) + 6vh); }
+}
+/* Kontakt: the same sign closes the page. */
+#kontakt .art-para { z-index: 0; height: 34vh; right: -2vw; top: calc(var(--hdr) + 2vh); opacity: 0.7; }
+@media (min-width: 1024px) {
+  /* In the space between the address and the numbers. */
+  #kontakt .art-para { height: 48vh; right: auto; left: 31%; top: 13vh; opacity: 0.85; }
+}
+#kontakt > .contact, #kontakt > .ftr { position: relative; z-index: 1; }
+
+/* ---------- Hero: a soft light wanders over the photo ----------
+   On phones it drifts by itself; with a mouse it follows the pointer. */
+.hero-light {
+  position: absolute; z-index: 2; left: 0; top: 0; pointer-events: none;
+  width: 110vmax; height: 110vmax; margin: -55vmax 0 0 -55vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 233, 204, 0.34) 0%, rgba(255, 233, 204, 0.12) 32%, rgba(255, 233, 204, 0) 62%);
+  mix-blend-mode: soft-light;
+  transform: translate3d(72vw, 30vh, 0);
+  animation: light-drift 22s ease-in-out infinite alternate;
+}
+.hero-light.follow { animation: none; transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes light-drift {
+  0% { transform: translate3d(78vw, 24vh, 0); }
+  50% { transform: translate3d(30vw, 46vh, 0); }
+  100% { transform: translate3d(64vw, 70vh, 0); }
+}
+/* The headline: light words, the last one in gold and heavier. */
+.hero-title { font-weight: 300; letter-spacing: -0.045em; }
+.hero-title .hw-last > span { font-weight: 560; color: var(--gold); }
+
+/* ---------- Fokus: each word lights up in gold and settles in beige;
+   a gold line is drawn down beside the statement (desktops) ---------- */
+.js .lede.has-words .w.on { animation: ink 1.6s var(--ease) both; }
+@keyframes ink { 0% { color: #E2C795; } 100% { color: var(--beige); } }
+@media (min-width: 1024px) {
+  #kanzlei .lede { position: relative; }
+  #kanzlei .lede::before {
+    content: ""; position: absolute; left: calc(-1 * clamp(1.5rem, 2.4vw, 2.5rem)); top: 0.3em; bottom: 0.3em; width: 1px;
+    background: var(--gold); transform-origin: top; transform: scaleY(0);
+    transition: transform 2s cubic-bezier(0.65, 0, 0.35, 1) 0.3s;
+  }
+  #kanzlei .lede.in::before { transform: scaleY(1); }
+}
+
+/* ---------- Rechtsgebiete: a red line is drawn under the title the
+   mouse is on; the title moves in; the plus turns ---------- */
+@media (hover: hover) and (min-width: 1024px) {
+  .area-index li { position: relative; }
+  .area-tab { position: relative; }
+  .area-tab::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+    background: var(--red); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .area-tab:hover::after, .area-index li.is-open .area-tab::after { transform: scaleX(1); }
+  .area-name { transition: transform 0.5s var(--ease), color 0.25s; }
+  .area-tab:hover .area-name, .area-index li.is-open .area-name { transform: translateX(0.75rem); }
+  .area-plus { transition: transform 0.5s var(--ease); }
+  .area-tab:hover .area-plus { transform: rotate(90deg); }
+}
+/* The number of the open area, large and in outline. */
+.area .num { font-weight: 100; color: transparent; -webkit-text-stroke: 1px var(--gold); font-size: calc(var(--t-display) * 1.35); }
+@supports not (-webkit-text-stroke: 1px black) { .area .num { color: var(--gold); } }
+
+/* ---------- Anwälte: the portraits under arches ----------
+   Desktops: the photo ends in a round arch at the top, a gold line
+   follows it at a distance and fades towards the foot; the text lies
+   on the dark red ground, without a card around it. */
+@media (min-width: 1024px) {
+  .person { overflow: visible; background: transparent; }
+  .person-photo { border-radius: 999px 999px 0 0; }
+  .person-body {
+    background: linear-gradient(to bottom, rgba(110, 31, 55, 0) 0, rgba(110, 31, 55, 0.88) 4.75rem, var(--red-dk) 9.375rem);
+  }
+  .person::before {
+    content: ""; position: absolute; z-index: 0; pointer-events: none;
+    left: -0.75rem; right: -0.75rem; top: -0.75rem; height: 70%;
+    border: 1px solid var(--gold); border-bottom: 0; border-radius: 999px 999px 0 0;
+    -webkit-mask-image: linear-gradient(#000 30%, transparent 100%); mask-image: linear-gradient(#000 30%, transparent 100%);
+    opacity: 0.55; transition: opacity 0.6s var(--ease), transform 0.8s var(--ease);
+  }
+  .person:hover::before { opacity: 1; transform: translateY(-0.375rem); }
+  .person-photo, .person-body { position: relative; z-index: 1; }
+  .person-body { z-index: 2; }
+}
+/* Tablets: arches as well, without the line. */
+@media (min-width: 720px) and (max-width: 1023px) {
+  .person-photo { border-radius: 999px 999px 0 0; }
+}
+/* Phones: a gold arch frames head and shoulders, fading downwards. The
+   portraits are scaled to the width of the screen with the head at about
+   29% of it, so the arch is placed from the width as well, just above
+   the hair (the line of the label is left out here, the arch takes its
+   place). */
+@media (max-width: 719px) and (min-height: 500px) {
+  .snap-page .person-photo::before {
+    content: ""; position: absolute; z-index: 1; pointer-events: none;
+    left: 10%; right: 10%; top: calc(29vw - 28px); height: 46%;
+    border: 1px solid rgba(191, 165, 122, 0.7); border-bottom: 0; border-radius: 999px 999px 0 0;
+    -webkit-mask-image: linear-gradient(#000 40%, transparent 100%); mask-image: linear-gradient(#000 40%, transparent 100%);
+  }
+  .snap-page #anwaelte .label::after { display: none; }
+}
+@media (max-width: 719px) and (min-height: 500px) and (max-height: 600px) {
+  .snap-page .person:not(:first-child) .person-photo::before { top: calc(29vw + 2px); }
+}
+
+/* ---------- Bewertungen: on espresso, the scores as laurel medals ---------- */
+#bewertungen.sec.dark { background: var(--espresso); }
+.hdr[data-theme="dark"][data-ground="espresso"]::before { background: rgba(42, 31, 25, 0.92); }
+.rv-platform { display: flex; flex-direction: column; align-items: center; min-width: 0; text-align: center; }
+.medal { position: relative; width: min(100%, calc(19vh * var(--fit))); container-type: inline-size; }
+/* Very short phones (iPhone SE): smaller medals, so the longest quote
+   still fits the screen in a readable size. */
+@media (max-width: 1023px) and (max-height: 600px) { .medal { width: min(100%, calc(14vh * var(--fit))); } }
+.medal-art { display: block; width: 100%; height: auto; overflow: visible; }
+.m-stem, .m-leaves { fill: none; stroke: var(--gold); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.m-star { fill: var(--gold); }
+.pf-score { position: absolute; inset: 14% 0 0; display: flex; align-items: center; justify-content: center; margin: 0; font-size: inherit; }
+.pf-num { font-size: 3rem; font-size: 29cqi; font-weight: 200; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; color: var(--beige); }
+.dark .pf-name { margin: 2px 0 0; letter-spacing: 0.2em; color: var(--gold); }
+.pf-count { margin-top: 0; }
+.rv-summary { border-bottom-color: rgba(191, 165, 122, 0.4); }
+/* The wreaths grow leaf by leaf, then the score appears (art.js gives the
+   lines a length of 1). */
+.js .rv-grid.rv .medal-art .m-stem, .js .rv-grid.rv .medal-art .m-leaves { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s cubic-bezier(0.55, 0.1, 0.25, 1), fill 1s var(--ease) 2s; }
+.js .rv-grid.rv .m-star { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.4); transition: opacity 0.5s var(--ease), transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.js .rv-grid.rv .pf-num { opacity: 0; transition: opacity 1.2s var(--ease) 1.2s; }
+.js .rv-grid.in .medal-art .m-stem, .js .rv-grid.in .medal-art .m-leaves { stroke-dashoffset: 0; }
+.js .rv-grid.in .medal-art .m-leaves { fill: rgba(191, 165, 122, 0.16); }
+.js .rv-grid.in .m-star { opacity: 1; transform: none; }
+.js .rv-grid.in .m-star:nth-of-type(1) { transition-delay: 1.5s; }
+.js .rv-grid.in .m-star:nth-of-type(2) { transition-delay: 1.62s; }
+.js .rv-grid.in .m-star:nth-of-type(3) { transition-delay: 1.74s; }
+.js .rv-grid.in .m-star:nth-of-type(4) { transition-delay: 1.86s; }
+.js .rv-grid.in .m-star:nth-of-type(5) { transition-delay: 1.98s; }
+.js .rv-grid.in .pf-num { opacity: 1; }
+html:not(.js) .m-leaves { fill: rgba(191, 165, 122, 0.16); }
+@media (min-width: 1024px) {
+  .rv-grid { align-items: center; }
+  .rv-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .medal { width: 100%; max-width: 14rem; }
+  .pf-name { margin-top: 1rem !important; }
+}
+/* One large quotation mark, light and gold, behind the quote. */
+.rv-main { position: relative; }
+.rail-reviews, .rv-main .rail-nav { position: relative; z-index: 1; }
+.art-quote {
+  position: absolute; z-index: 0; left: -0.04em; top: -0.12em; pointer-events: none;
+  font-size: clamp(9rem, 46vw, 24rem); font-weight: 100; line-height: 1;
+  color: rgba(191, 165, 122, 0.2);
+}
+.quote p { font-weight: 300; }
+@media (min-width: 1024px) { .art-quote { top: -0.32em; left: -0.18em; } }
+
+/* ---------- Aktuelles: the title of an article is underlined in red,
+   drawn from the left, when the mouse is on it ---------- */
+@media (hover: hover) {
+  .news-title { background: linear-gradient(var(--red), var(--red)) 0 100% / 0 1px no-repeat; transition: background-size 0.7s cubic-bezier(0.65, 0, 0.35, 1), color 0.25s; }
+  .news-item > a:hover .news-title { background-size: 100% 1px; }
+}
+
+/* ---------- Kontakt: light passes over the gold button now and then ---------- */
+.btn-cta { position: relative; overflow: hidden; isolation: isolate; }
+.btn-cta::before {
+  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 45%;
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 250, 238, 0.55), rgba(255, 255, 255, 0));
+  transform: translateX(-120%) skewX(-18deg);
+  animation: sheen 6s cubic-bezier(0.65, 0, 0.35, 1) 2.5s infinite;
+}
+@keyframes sheen { 0%, 72% { transform: translateX(-120%) skewX(-18deg); } 100% { transform: translateX(330%) skewX(-18deg); } }
+
+/* ---------- A gold ring follows the mouse (desktops) ---------- */
+.art-cursor {
+  position: fixed; left: 0; top: 0; z-index: 95; pointer-events: none;
+  width: 36px; height: 36px; margin: -18px 0 0 -18px;
+  border: 1px solid var(--gold); border-radius: 50%;
+  opacity: 0; transition: width 0.35s var(--ease), height 0.35s var(--ease), margin 0.35s var(--ease), opacity 0.3s, background-color 0.35s;
+}
+.art-cursor.on { opacity: 0.85; }
+.art-cursor.big { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(191, 165, 122, 0.12); }
+.art-cursor.down { width: 26px; height: 26px; margin: -13px 0 0 -13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .art-num, .hero .art-para { transform: none !important; }
+  .art-para path { stroke-dashoffset: 0; fill: rgba(191, 165, 122, 0.07); }
+  .js .rv-grid.rv .medal-art .m-stem, .js .rv-grid.rv .medal-art .m-leaves { stroke-dashoffset: 0; }
+  .js .rv-grid.rv .m-leaves { fill: rgba(191, 165, 122, 0.16); }
+  .js .rv-grid.rv .m-star, .js .rv-grid.rv .pf-num { opacity: 1; transform: none; }
+  .hero-light, .art-cursor { display: none; }
+  .label::after { width: clamp(2.5rem, 6vw, 5rem); }
+}
+@media print { body::after, .art-num, .label-num, .art-para, .hero-light, .art-cursor, .art-quote { display: none; } }

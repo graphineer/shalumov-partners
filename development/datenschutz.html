@@ -15,8 +15,9 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/development/assets/apple-touch-icon.png?v=3" />
     <link rel="manifest" href="/development/site.webmanifest?v=3" />
     <link rel="preload" href="/development/assets/fonts/inter-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/development/css/fonts.css?v=5" />
-    <link rel="stylesheet" href="/development/css/styles.css?v=36" />
+    <link rel="stylesheet" href="/development/css/fonts.css?v=4" />
+    <link rel="stylesheet" href="/development/css/styles.css?v=23" />
+    <link rel="stylesheet" href="/development/css/art.css?v=4" />
   </head>
   <body>
     <header class="hdr is-scrolled">
@@ -38,7 +39,7 @@
           Shalumov und Partner Rechtsanwälte PartG<br />
           Görresstraße 24, 80798 München, Deutschland<br />
           Telefon: +49 (0) 89 97363336<br />
-          E-Mail: <a href="mailto:kanzlei@shalumov-partner.de">kanzlei@shalumov-partner.de</a>
+          E-Mail: <a data-mail href="/development/#kontakt">kanzlei (at) shalumov-partner.de</a>
         </p>
 
         <h2>2. Allgemeines zur Datenverarbeitung</h2>
@@ -113,7 +114,7 @@
         </p>
 
         <p style="margin-top:2.5rem;">
-          <a href="/development/#impressum">→ Zum Impressum</a>
+          <a href="/development/impressum.html">→ Zum Impressum</a>
         </p>
       </article>
     </main>
@@ -122,11 +123,13 @@
       <div class="wrap">
         <div class="ftr-bottom">
           <p>© <span data-year>2026</span> Shalumov &amp; Partner Rechtsanwälte PartG</p>
-          <p class="ftr-links"><a href="/development/#impressum">Impressum</a><a href="/development/datenschutz.html">Datenschutz</a></p>
+          <p class="ftr-links"><a href="/development/impressum.html">Impressum</a><a href="/development/datenschutz.html">Datenschutz</a></p>
         </div>
       </div>
       <div class="ftr-mark" aria-hidden="true"><svg viewBox="0 -3 1115 41" focusable="false"><text x="0" y="73" font-size="100" textLength="1115" lengthAdjust="spacingAndGlyphs">SHALUMOV &amp; PARTNER</text></svg></div>
     </footer>
-    <script>document.querySelectorAll("[data-year]").forEach(function (e) { e.textContent = new Date().getFullYear(); });</script>
+    <script>document.querySelectorAll("[data-year]").forEach(function (e) { e.textContent = new Date().getFullYear(); });
+    // The address is put together here, so it is not in the page as text for address collectors.
+    document.querySelectorAll("[data-mail]").forEach(function (a) { var m = ["kanzlei", "shalumov-partner.de"].join("@"); a.href = "mailto:" + m; if (/\(at\)/.test(a.textContent)) a.textContent = m; });</script>
   </body>
 </html>
