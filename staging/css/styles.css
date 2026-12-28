@@ -963,7 +963,7 @@ html.fit-measure .snap-page .sec { min-height: 0 !important; }
   .person { display: flex; flex-direction: column; aspect-ratio: auto; background: var(--red-deep); }
   /* The photo no taller than the screen allows, so the whole card (name,
      role, link) stays on screen below the header, from 1280x720 up. */
-  .person-photo { aspect-ratio: 3 / 4; max-height: max(16rem, calc(100vh - var(--hdr) - 19.5rem)); container-type: inline-size; }
+  .person-photo { aspect-ratio: 3 / 4; max-height: max(16rem, calc(100vh - var(--hdr) - 21.25rem)); container-type: inline-size; }
   /* The crop is set from the width of the card (cqi), so the head keeps
      its distance to the upper edge however short the photo becomes; what
      is cut is the suit at the foot, under the text. */
