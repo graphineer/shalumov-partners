@@ -224,8 +224,12 @@
     // photo never shows behind it as a black band.
     var under = sectionAt(snapping() ? hh / 2 : hh + 1), theme = themeOf(under);
     if (hdr) hdr.setAttribute("data-theme", theme);
-    // The browser bar: beige, dark red, or the dark of the hero photo.
-    var bar = theme === "light" ? "#F3EEE6" : under && under.id === "top" ? "#211915" : "#6E1F37";
+    // A dark section can lie on another ground than dark red (data-ground,
+    // e.g. espresso); the header and the browser bar take it over.
+    var ground = (under && under.getAttribute("data-ground")) || "";
+    if (hdr) { if (ground && theme !== "clear") hdr.setAttribute("data-ground", ground); else hdr.removeAttribute("data-ground"); }
+    // The browser bar: beige, dark red, espresso, or the dark of the hero photo.
+    var bar = theme === "light" ? "#F3EEE6" : under && under.id === "top" ? "#211915" : ground === "espresso" ? "#2A1F19" : "#6E1F37";
     if (themeMeta && bar !== lastTheme) themeMeta.setAttribute("content", bar);
     lastTheme = bar;
     if (!ticks) return;
@@ -482,6 +486,19 @@
     a.href = "mailto:" + MAIL;
     if (/\(at\)/.test(a.textContent)) a.textContent = MAIL;
   });
+
+  /* ---------- Bewertungen: laurel medals and a quotation mark ---------- */
+  // The lines of each wreath get a length of 1, so the stylesheet can draw
+  // them leaf by leaf; a large quotation mark stands behind the quotes.
+  $$(".medal-art .m-stem, .medal-art .m-leaves").forEach(function (p) { p.setAttribute("pathLength", "1"); });
+  var rvMain = $(".rv-main");
+  if (rvMain) {
+    var qMark = document.createElement("span");
+    qMark.className = "rv-quote-mark";
+    qMark.setAttribute("aria-hidden", "true");
+    qMark.textContent = "\u201C";
+    rvMain.insertBefore(qMark, rvMain.firstChild);
+  }
 
   /* ---------- Reveal on scroll ---------- */
   var rv = $$(".rv");
