@@ -606,11 +606,13 @@ a.pf-count:hover { text-decoration-color: currentColor; }
 .hero-title {
   max-width: 11em;
   font-size: var(--t-display);
-  font-weight: 500; line-height: 0.98; letter-spacing: -0.04em;
+  font-weight: 300; line-height: 0.98; letter-spacing: -0.045em;
   color: var(--beige);
   padding-bottom: 0.14em; margin-bottom: -0.14em; /* room for descenders inside the reveal mask */
   animation: hero-in 1.3s var(--ease) 0.1s both;
 }
+/* The headline in light type, its last word heavier and in gold. */
+.hero-title .hw-last > span { font-weight: 560; color: var(--gold); }
 .hero-lead { max-width: 30em; margin-top: clamp(18px, 2.4vw, 30px); color: rgba(243, 238, 230, 0.82); }
 .hero-lead::before { content: ""; display: block; width: 44px; height: 1px; margin-bottom: 16px; background: var(--gold); }
 .hero-cue { z-index: 3; }

@@ -469,6 +469,26 @@
     })(heroTitle);
     heroTitle.classList.add("split");
   }
+  // The last word of the headline is set in gold (see styles.css). Without
+  // the word motion (reduced motion) it is wrapped on its own here.
+  if (heroTitle) {
+    var hws = $$(".hw", heroTitle);
+    if (hws.length > 1) hws[hws.length - 1].classList.add("hw-last");
+    else if (!hws.length) {
+      var texts = [], walker = document.createTreeWalker(heroTitle, NodeFilter.SHOW_TEXT, null);
+      while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) texts.push(walker.currentNode);
+      var lastText = texts[texts.length - 1];
+      var mm = lastText && lastText.nodeValue.match(/^([\s\S]*\s)(\S+)(\s*)$/);
+      if (mm) {
+        var wrap = document.createElement("span"), word = document.createElement("span");
+        wrap.className = "hw-last"; word.textContent = mm[2]; wrap.appendChild(word);
+        var fragL = document.createDocumentFragment();
+        fragL.appendChild(document.createTextNode(mm[1])); fragL.appendChild(wrap);
+        if (mm[3]) fragL.appendChild(document.createTextNode(mm[3]));
+        lastText.parentNode.replaceChild(fragL, lastText);
+      }
+    }
+  }
 
   /* ---------- Impressum: its own page ---------- */
   // Old links to the Impressum on the homepage (/#impressum,
