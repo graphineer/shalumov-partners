@@ -55,32 +55,68 @@
       }, 100);
     } else setTimeout(startHero, 250);
   }
-  // Desktops: the sign in Kontakt stands in the free space between the
-  // address and the numbers, as large as that space allows.
+  // The sign in Kontakt stands below the line that opens it, as large as
+  // the free space allows: on desktops between the address and the
+  // numbers, on phones and tablets right of the longest line of the
+  // addresses. Positions come from offsetTop, which the reveal motion of
+  // the blocks (a transform) does not shift.
+  var RATIO = 884 / 1856;
+  function textRight(root) {
+    var end = 0;
+    $$("p", root).forEach(function (n) {
+      var rg = document.createRange(); rg.selectNodeContents(n);
+      Array.prototype.forEach.call(rg.getClientRects(), function (r) { end = Math.max(end, r.right); });
+    });
+    return end;
+  }
+  function topIn(el, box) {
+    var y = 0;
+    while (el && el !== box) { y += el.offsetTop; el = el.offsetParent; }
+    return y;
+  }
   function placeKontaktPara() {
     var el = paras[1];
     if (!el) return;
-    el.style.left = ""; el.style.height = "";
-    if (window.innerWidth < 1024) return;
+    el.style.left = ""; el.style.right = ""; el.style.top = ""; el.style.height = "";
+    var grid = $("#kontakt .contact-grid");
+    if (!grid) return;
+    var kr = kontakt.getBoundingClientRect();
+    var gTop = topIn(grid, kontakt), h;
+    if (window.innerWidth < 1024) {
+      var room = kr.right - textRight(grid) - 16 - 8;
+      h = Math.min(window.innerHeight * 0.34, grid.offsetHeight, room / RATIO);
+      if (h < 120) { el.style.height = "0"; return; }
+      el.style.height = h.toFixed(0) + "px";
+      el.style.right = "auto";
+      el.style.left = (kr.width - 8 - h * RATIO).toFixed(0) + "px";
+      el.style.top = (gTop + (grid.offsetHeight - h) / 2).toFixed(0) + "px";
+      return;
+    }
     var cols = $$("#kontakt .contact-col");
     if (cols.length < 2) return;
-    var kr = kontakt.getBoundingClientRect();
-    var leftEnd = 0;
-    $$("p", cols[0]).forEach(function (n) {
-      var rg = document.createRange(); rg.selectNodeContents(n);
-      Array.prototype.forEach.call(rg.getClientRects(), function (r) { leftEnd = Math.max(leftEnd, r.right); });
-    });
+    var leftEnd = textRight(cols[0]);
     $$("#kontakt .btn-cta").forEach(function (n) { leftEnd = Math.max(leftEnd, n.getBoundingClientRect().right); });
     var rightStart = cols[1].getBoundingClientRect().left;
     var gap = rightStart - leftEnd - 48;
     if (gap < 80) { el.style.height = "0"; return; }
-    var h = Math.min(window.innerHeight * 0.48, gap * 1856 / 884);
+    var ftr = $("#kontakt .ftr");
+    var bottom = ftr ? topIn(ftr, kontakt) - 24 : gTop + grid.offsetHeight;
+    h = Math.min(window.innerHeight * 0.48, gap / RATIO, bottom - gTop);
     el.style.height = h.toFixed(0) + "px";
-    el.style.left = ((leftEnd + rightStart) / 2 - kr.left - h * 884 / 1856 / 2).toFixed(0) + "px";
+    el.style.top = gTop.toFixed(0) + "px";
+    el.style.left = ((leftEnd + rightStart) / 2 - kr.left - h * RATIO / 2).toFixed(0) + "px";
   }
   placeKontaktPara();
-  window.addEventListener("resize", placeKontaktPara);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeKontaktPara);
+  // After main.js has fitted the type to the new width (150 ms); the bar of
+  // a phone sliding in or out changes only the height and is left alone.
+  var placeTimer = 0, placedW = window.innerWidth;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth < 1024 && window.innerWidth === placedW) return;
+    placedW = window.innerWidth;
+    clearTimeout(placeTimer);
+    placeTimer = setTimeout(placeKontaktPara, 220);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(placeKontaktPara, 60); });
   if (paras[1]) {
     if ("IntersectionObserver" in window) {
       var pio = new IntersectionObserver(function (es) {
