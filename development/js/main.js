@@ -489,12 +489,13 @@
     })(heroTitle);
     heroTitle.classList.add("split");
   }
-  // The line that opens Kontakt has its last word in gold, like the headline.
+  // The line that opens Kontakt has its last two words in gold ("Ihren
+  // Fall", "your case", ...), like the last word of the headline.
   $$(".contact-title").forEach(function (el) {
     var texts = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
     while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) texts.push(walker.currentNode);
     var lastText = texts[texts.length - 1];
-    var mm = lastText && lastText.nodeValue.match(/^([\s\S]*\s)(\S+)(\s*)$/);
+    var mm = lastText && lastText.nodeValue.match(/^([\s\S]*\s)(\S+\s+\S+)(\s*)$/);
     if (!mm) return;
     var wrap = document.createElement("span"), word = document.createElement("span");
     wrap.className = "hw-last"; word.textContent = mm[2]; wrap.appendChild(word);
