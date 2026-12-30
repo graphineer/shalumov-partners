@@ -491,12 +491,12 @@
   }
   // The last word of the headline is set in gold (see styles.css). Without
   // the word motion (reduced motion) it is wrapped on its own here, and so
-  // is the last word of the line that opens Kontakt.
-  function goldLast(el) {
+  // are the last two words of the line that opens Kontakt.
+  function goldLast(el, n) {
     var texts = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
     while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) texts.push(walker.currentNode);
     var lastText = texts[texts.length - 1];
-    var mm = lastText && lastText.nodeValue.match(/^([\s\S]*\s)(\S+)(\s*)$/);
+    var mm = lastText && lastText.nodeValue.match(n === 2 ? /^([\s\S]*\s)(\S+\s+\S+)(\s*)$/ : /^([\s\S]*\s)(\S+)(\s*)$/);
     if (!mm) return;
     var wrap = document.createElement("span"), word = document.createElement("span");
     wrap.className = "hw-last"; word.textContent = mm[2]; wrap.appendChild(word);
@@ -510,7 +510,8 @@
     if (hws.length > 1) hws[hws.length - 1].classList.add("hw-last");
     else if (!hws.length) goldLast(heroTitle);
   }
-  $$(".contact-title").forEach(goldLast);
+  // In Kontakt the last two words ("Ihren Fall", "your case", ...).
+  $$(".contact-title").forEach(function (el) { goldLast(el, 2); });
 
   /* ---------- Impressum: its own page ---------- */
   // Old links to the Impressum on the homepage (/#impressum,
