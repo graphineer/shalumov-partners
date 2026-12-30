@@ -389,7 +389,7 @@
         if (n.nodeType === 1) { split(n); return; }
         if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
         var frag = document.createDocumentFragment();
-        n.nodeValue.split(/(\s+)/).forEach(function (part) {
+        n.nodeValue.split(/([^\S\u00a0]+)/).forEach(function (part) {
           if (!part) return;
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
           var w = document.createElement("span");
@@ -465,6 +465,8 @@
   var heroTitle = $("#top .hero-title");
 
   // The headline rises word by word: each word in a mask of its own.
+  // A no-break space joins two words into one (as "право —"), so a
+  // dash never starts a line.
   if (stageOn && heroTitle) {
     var wi = 0;
     (function split(node) {
@@ -472,7 +474,7 @@
         if (n.nodeType === 1) { split(n); return; }
         if (n.nodeType !== 3 || !n.nodeValue.trim()) return;
         var frag = document.createDocumentFragment();
-        n.nodeValue.split(/(\s+)/).forEach(function (part) {
+        n.nodeValue.split(/([^\S\u00a0]+)/).forEach(function (part) {
           if (!part) return;
           if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
           var outer = document.createElement("span"), inner = document.createElement("span");
