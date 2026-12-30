@@ -15,5 +15,5 @@
   ],
   "theme_color": "#f5f2ec",
   "background_color": "#ffffff",
-  "display": "standalone"
+  "display": "browser"
 }

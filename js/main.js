@@ -112,15 +112,20 @@
   // should not make the type of the other sections smaller.
   var FIT_IDS = ["rechtsgebiete", "aktuelles"], FIT_MIN = 0.8, LEAD_MIN = 0.68;
   var SOLO_FIT = { bewertungen: 0.7, kontakt: 0.7 };
-  var probe = null;
+  // A frame is as tall as the large viewport; its content has to fit the
+  // small one (the bar shown), the frame pads it by --bar (styles.css).
+  var probe = null, barProbe = null;
   function screenHeight() {
     if (!probe) {
       probe = document.createElement("div");
       probe.setAttribute("aria-hidden", "true");
       probe.style.cssText = "position:absolute;top:0;left:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none";
       document.body.appendChild(probe);
+      barProbe = probe.cloneNode(false);
+      barProbe.style.height = "var(--bar)";
+      document.body.appendChild(barProbe);
     }
-    return probe.offsetHeight;
+    return probe.offsetHeight + barProbe.offsetHeight;
   }
   function search(fits, lo, hi) {
     if (fits(hi)) return hi;
@@ -133,6 +138,7 @@
     var solos = Object.keys(SOLO_FIT).map(function (id) { return document.getElementById(id); }).filter(Boolean);
     doc.style.removeProperty("--fit");
     solos.forEach(function (sec) { sec.style.removeProperty("--fit"); });
+    $$(".contact-title.fit-hide").forEach(function (el) { el.classList.remove("fit-hide"); });
     if (fokus) fokus.style.removeProperty("--fit-lead");
     if (!framed()) return;
     var h = screenHeight();
@@ -153,10 +159,22 @@
       if (g === f) fokus.style.removeProperty("--fit-lead");
     }
     solos.forEach(function (sec) {
-      var c = search(function (x) {
-        sec.style.setProperty("--fit", x.toFixed(3));
-        return sec.offsetHeight <= h + 1;
-      }, Math.min(SOLO_FIT[sec.id], f), f);
+      function fitSolo() {
+        return search(function (x) {
+          sec.style.setProperty("--fit", x.toFixed(3));
+          return sec.offsetHeight <= h + 1;
+        }, Math.min(SOLO_FIT[sec.id], f), f);
+      }
+      var c = fitSolo();
+      // Kontakt opens with a line in large type; it stays only where it
+      // does not make the addresses smaller (not on the shortest phones).
+      var line = sec.querySelector(".contact-title");
+      if (line) {
+        line.classList.add("fit-hide");
+        var without = fitSolo();
+        if (c >= without - 0.01) { line.classList.remove("fit-hide"); c = fitSolo(); }
+        else c = without;
+      }
       if (c === f) sec.style.removeProperty("--fit");
     });
     doc.classList.remove("fit-measure");
@@ -470,25 +488,27 @@
     heroTitle.classList.add("split");
   }
   // The last word of the headline is set in gold (see styles.css). Without
-  // the word motion (reduced motion) it is wrapped on its own here.
+  // the word motion (reduced motion) it is wrapped on its own here, and so
+  // is the last word of the line that opens Kontakt.
+  function goldLast(el) {
+    var texts = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) texts.push(walker.currentNode);
+    var lastText = texts[texts.length - 1];
+    var mm = lastText && lastText.nodeValue.match(/^([\s\S]*\s)(\S+)(\s*)$/);
+    if (!mm) return;
+    var wrap = document.createElement("span"), word = document.createElement("span");
+    wrap.className = "hw-last"; word.textContent = mm[2]; wrap.appendChild(word);
+    var frag = document.createDocumentFragment();
+    frag.appendChild(document.createTextNode(mm[1])); frag.appendChild(wrap);
+    if (mm[3]) frag.appendChild(document.createTextNode(mm[3]));
+    lastText.parentNode.replaceChild(frag, lastText);
+  }
   if (heroTitle) {
     var hws = $$(".hw", heroTitle);
     if (hws.length > 1) hws[hws.length - 1].classList.add("hw-last");
-    else if (!hws.length) {
-      var texts = [], walker = document.createTreeWalker(heroTitle, NodeFilter.SHOW_TEXT, null);
-      while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) texts.push(walker.currentNode);
-      var lastText = texts[texts.length - 1];
-      var mm = lastText && lastText.nodeValue.match(/^([\s\S]*\s)(\S+)(\s*)$/);
-      if (mm) {
-        var wrap = document.createElement("span"), word = document.createElement("span");
-        wrap.className = "hw-last"; word.textContent = mm[2]; wrap.appendChild(word);
-        var fragL = document.createDocumentFragment();
-        fragL.appendChild(document.createTextNode(mm[1])); fragL.appendChild(wrap);
-        if (mm[3]) fragL.appendChild(document.createTextNode(mm[3]));
-        lastText.parentNode.replaceChild(fragL, lastText);
-      }
-    }
+    else if (!hws.length) goldLast(heroTitle);
   }
+  $$(".contact-title").forEach(goldLast);
 
   /* ---------- Impressum: its own page ---------- */
   // Old links to the Impressum on the homepage (/#impressum,

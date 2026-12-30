@@ -48,7 +48,11 @@
   --t-lead-base: clamp(1.375rem, 1rem + 1.4vw, 2.375rem);
   --t-lead: calc(var(--t-lead-base) * var(--fit));
   --t-display: calc(clamp(2.75rem, 1.4rem + 5.4vw, 6.5rem) * var(--fit));
+  /* The height of the browser bars of a phone that slide away while
+     scrolling: the large minus the small viewport (0 where there are none). */
+  --bar: 0px;
 }
+@supports (height: 100lvh) { :root { --bar: calc(100lvh - 100svh); } }
 @media (min-width: 720px) { :root { --pad: 40px; } }
 /* Bewertungen and Kontakt are fitted on their own on phones and tablets
    (main.js sets --fit on the section): their sizes are worked out again
@@ -323,7 +327,7 @@ button { font: inherit; color: inherit; }
 /* ---------- Hero: one screen, the image only ---------- */
 .hero {
   position: relative; overflow: hidden;
-  height: 100vh; height: 100svh; height: 100dvh; min-height: 460px;
+  height: 100vh; height: 100lvh; min-height: 460px;
   display: flex; align-items: flex-end;
   background: var(--espresso); color: #fff;
 }
@@ -337,7 +341,7 @@ button { font: inherit; color: inherit; }
   content: ""; position: absolute; inset: 0;
   background: linear-gradient(to top, rgba(30, 22, 17, 0.84) 0%, rgba(30, 22, 17, 0.5) 34%, rgba(30, 22, 17, 0.08) 66%, rgba(30, 22, 17, 0) 100%);
 }
-.hero-text { position: relative; padding-bottom: clamp(84px, 13vh, 128px); }
+.hero-text { position: relative; padding-bottom: calc(clamp(84px, 13vh, 128px) + var(--bar)); }
 .hero-title {
   max-width: 15em;
   font-size: var(--t-display);
@@ -352,7 +356,7 @@ button { font: inherit; color: inherit; }
   animation: rise 1s var(--ease) 0.35s both;
 }
 .hero-cue {
-  position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom));
+  position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom) + var(--bar));
   width: 30px; height: 50px; margin-left: -15px;
   display: flex; justify-content: center; overflow: hidden;
 }
@@ -480,6 +484,8 @@ button { font: inherit; color: inherit; }
 .person-name { font-size: var(--t-title); font-weight: 500; line-height: 1.2; letter-spacing: -0.02em; color: var(--beige); }
 .person-role { margin-top: 8px; font-size: var(--t-label); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
 .person-meta { margin-top: 12px; font-size: var(--t-small); line-height: 1.55; color: rgba(243, 238, 230, 0.76); }
+/* The languages on a line of their own, below the fields of law. */
+.person-langs { display: block; margin-top: 0.3em; }
 .person-note { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--gold); font-size: var(--t-small); line-height: 1.55; color: rgba(243, 238, 230, 0.86); }
 .person .more-btn { margin-top: 12px; color: var(--beige); }
 .person .more-btn::after { background: var(--gold); }
@@ -558,7 +564,23 @@ a.pf-count:hover { text-decoration-color: currentColor; }
 .tag { display: inline-block; margin-left: 10px; padding: 1px 6px; border: 1px solid currentColor; color: var(--red); font-size: var(--t-label); letter-spacing: 0.12em; vertical-align: 1px; }
 .news-empty { padding: 20px 0; color: var(--stingray); }
 
-/* Kontakt */
+/* Kontakt: one line in the light type of the headline, then the addresses. */
+.contact-title {
+  max-width: 12em; margin-bottom: clamp(28px, 4vw, 56px);
+  font-size: var(--t-display); font-weight: 300; line-height: 1.02; letter-spacing: -0.045em;
+  color: var(--beige); text-wrap: balance; hyphens: manual;
+}
+/* Phones and tablets held upright: the line is as large as the height of
+   the screen allows, so the addresses below keep their size. Where even
+   then they would have to become smaller (iPhone SE), main.js leaves the
+   line out (fit-hide) and the addresses fill the screen alone. */
+@media (max-width: 1023px) and (min-height: 500px) {
+  .contact-title {
+    font-size: calc(min(clamp(2.75rem, 1.4rem + 5.4vw, 6.5rem), 5.6svh) * var(--fit));
+    margin-bottom: calc(20px * var(--fit));
+  }
+}
+.contact-title.fit-hide { display: none; }
 .contact-grid {
   display: grid; gap: 28px; margin-bottom: 36px;
   font-size: var(--t-title); line-height: 1.35; letter-spacing: -0.01em;
@@ -570,6 +592,8 @@ a.pf-count:hover { text-decoration-color: currentColor; }
    screen; the address block shows only the address. */
 .contact-col .contact-name { display: none; }
 .contact-col .contact-name + p { margin-top: 0; }
+/* A telephone number is never broken over two lines. */
+.tel { white-space: nowrap; }
 .dark a { text-decoration: none; }
 .dark a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
@@ -612,7 +636,7 @@ a.pf-count:hover { text-decoration-color: currentColor; }
   animation: hero-in 1.3s var(--ease) 0.1s both;
 }
 /* The headline in light type, its last word heavier and in gold. */
-.hero-title .hw-last > span { font-weight: 560; color: var(--gold); }
+.hero-title .hw-last > span, .contact-title .hw-last > span { font-weight: 560; color: var(--gold); }
 .hero-lead { max-width: 30em; margin-top: clamp(18px, 2.4vw, 30px); color: rgba(243, 238, 230, 0.82); }
 .hero-lead::before { content: ""; display: block; width: 44px; height: 1px; margin-bottom: 16px; background: var(--gold); }
 .hero-cue { z-index: 3; }
@@ -792,10 +816,13 @@ html.modal-open { overflow: hidden; }
    of the homepage is one frame: the label at the top, the content below
    it, links and arrows at the foot, and each swipe moves one frame.
    Desktops scroll freely through sections as tall as their content.
-   The frames use the dynamic viewport height (100dvh): when the browser
-   bar of a phone slides away the screen grows, and the frames grow with it,
-   so the next section never shows at the bottom edge. The type is fitted
-   to the small viewport (bar shown), see main.js.
+   The frames have the height of the large viewport (100lvh), the screen
+   with the browser bar of a phone slid away; their content lies in the
+   small viewport above it (padding --bar), the screen with the bar shown.
+   So the frames keep their height while the bar comes and goes: the stops
+   of the page do not move and the page does not jump while scrolling, the
+   next section never shows at the bottom edge, and nothing lies under the
+   bar. The type is fitted to the small viewport, see main.js.
    ========================================================================= */
 @media (max-width: 1023px) and (min-height: 500px) {
   html.snap-page { scroll-snap-type: y mandatory; scroll-padding-top: 0; }
@@ -803,9 +830,9 @@ html.modal-open { overflow: hidden; }
 }
 @media (max-width: 1023px) and (min-height: 500px) {
   .snap-page .sec {
-    min-height: 100vh; min-height: 100svh; min-height: 100dvh;
+    min-height: 100vh; min-height: 100lvh;
     display: flex; flex-direction: column;
-    padding: calc(var(--hdr) + var(--frame-top)) 0 calc(var(--frame-bottom) + env(safe-area-inset-bottom));
+    padding: calc(var(--hdr) + var(--frame-top)) 0 calc(var(--frame-bottom) + env(safe-area-inset-bottom) + var(--bar));
   }
   .snap-page .sec + .sec { border-top: 0; }
   .snap-page .sec > .wrap { flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -846,7 +873,7 @@ html.modal-open { overflow: hidden; }
     padding-top: calc(var(--hdr) + var(--frame-top)); padding-bottom: calc(20px * var(--fit));
   }
   .snap-page #kontakt .contact-grid { margin-bottom: calc(28px * var(--fit)); }
-  .snap-page #kontakt .ftr { margin-top: 0; padding: 0 0 calc(var(--frame-bottom) + env(safe-area-inset-bottom)); background: transparent; }
+  .snap-page #kontakt .ftr { margin-top: 0; padding: 0 0 calc(var(--frame-bottom) + env(safe-area-inset-bottom) + var(--bar)); background: transparent; }
   .snap-page #kontakt .ftr-mark { display: none; }
   .snap-page #kontakt .ftr-bottom { padding-top: 12px; }
 }
@@ -886,7 +913,7 @@ html.fit-measure .snap-page .sec { min-height: 0 !important; }
   }
   .snap-page .team { display: block; }
   .snap-page .person {
-    display: block; height: 100vh; height: 100svh; height: 100dvh; background: var(--red-deep);
+    display: block; height: 100vh; height: 100lvh; background: var(--red-deep);
     scroll-snap-align: start; scroll-snap-stop: always;
   }
   /* The photo fills the screen from the top, behind the logo. The phone
@@ -907,7 +934,7 @@ html.fit-measure .snap-page .sec { min-height: 0 !important; }
   }
   .snap-page .person-body {
     position: absolute; left: 0; right: 0; bottom: 0;
-    padding: 96px max(var(--pad), env(safe-area-inset-left)) calc(26px + env(safe-area-inset-bottom));
+    padding: 96px max(var(--pad), env(safe-area-inset-left)) calc(26px + env(safe-area-inset-bottom) + var(--bar));
     background: linear-gradient(to top, rgba(82, 23, 41, 0.98) 0%, rgba(82, 23, 41, 0.92) calc(100% - 96px), rgba(82, 23, 41, 0.45) calc(100% - 48px), rgba(82, 23, 41, 0) 100%);
   }
 }
@@ -1036,8 +1063,9 @@ html.fit-measure .snap-page .sec { min-height: 0 !important; }
   .filters { gap: 0.375rem 1.75rem; margin-bottom: 2rem; }
   .filters button { padding: 0.375rem 0; }
 
-  /* Kontakt: a short section, the two columns of addresses; the name of
-     the firm stands in the logo and the footer, not repeated here. */
+  /* Kontakt: a short section, one line, the two columns of addresses; the
+     name of the firm stands in the logo and the footer, not repeated here. */
+  .contact-title { font-size: min(var(--t-display), 7.2vh); margin-bottom: clamp(1.5rem, 2.4vw, 2.5rem); }
   .contact-grid { gap: clamp(2rem, 4vw, 5rem); margin-bottom: clamp(2rem, 3vw, 2.75rem); }
   .contact-k { margin-bottom: 0.625rem; }
   .contact-col p + p { margin-top: 0.75rem; }
